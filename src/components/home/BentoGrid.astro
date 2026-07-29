@@ -1,0 +1,109 @@
+---
+import { t } from "../../lib/i18n.ts";
+import { PROJECTS } from "../../config.ts";
+import GlassSurface from "../react/GlassSurface";
+
+interface Props { lang: string; }
+const { lang } = Astro.props;
+const featured = PROJECTS.filter((p) => p.featured);
+---
+
+<section id="projects" class="max-w-4xl mx-auto px-6 py-24">
+  <div class="mb-20">
+    <p class="text-xs font-mono text-[var(--color-accent)] tracking-[0.2em] uppercase mb-4">
+      {lang === "zh" ? "作品" : "Work"}
+    </p>
+    <h2 class="gradient-text mb-4 text-3xl md:text-4xl">{t("projects.title", lang)}</h2>
+    <p class="text-[var(--color-text-secondary)] text-lg max-w-xl">
+      {t("projects.subtitle", lang)}
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-6">
+    {featured.map((project, i) => (
+      <GlassSurface borderRadius={20} className="w-full group" client:load>
+        {/* Decorative top line */}
+        <div class="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[var(--color-border)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+        <div class="relative z-10 p-6 md:p-8 flex flex-col md:flex-row gap-6 md:gap-10">
+          {/* Index number */}
+          <div class="hidden md:flex shrink-0 w-10 pt-1">
+            <span class="text-xs font-mono text-[var(--color-text-muted)] tabular-nums">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+          </div>
+
+          {/* Thumbnail */}
+          <div class="w-full md:w-44 shrink-0">
+            <div class="aspect-square rounded-xl bg-white border border-[var(--color-border)] overflow-hidden relative">
+              {project.thumbnail ? (
+                <img src={project.thumbnail} alt={project.title} class="w-full h-full object-contain p-3" loading="lazy" />
+              ) : (
+                <div class="absolute inset-0 bg-gradient-to-br from-[var(--color-accent)]/10 via-[var(--color-surface-2)] to-[var(--color-accent-purple)]/10">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-purple)]/20 border border-[var(--color-accent)]/10 flex items-center justify-center
+                      group-hover:scale-110 group-hover:border-[var(--color-accent)]/30 transition-all duration-500">
+                      <svg class="w-6 h-6 text-[var(--color-accent)]/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Content */}
+          <div class="flex-1 flex flex-col gap-3 min-w-0">
+            <h3 class="text-xl font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors duration-300 tracking-tight">
+              {project.title}
+            </h3>
+
+            <p class="text-sm text-[var(--color-text-secondary)] leading-relaxed line-clamp-2">
+              {lang === "zh" ? project.descriptionZh : project.description}
+            </p>
+
+            <div class="flex flex-wrap gap-2 mt-1">
+              {project.tech.map((t) => (
+                <span class="text-[0.6875rem] px-2.5 py-1 rounded-full bg-[var(--color-accent)]/5 text-[var(--color-accent)] border border-[var(--color-accent)]/10 font-mono tracking-wide">
+                  {t}
+                </span>
+              ))}
+            </div>
+
+            <div class="flex gap-6 mt-2">
+              {project.demo && (
+                <a href={project.demo} target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-strong)] transition-colors group/link">
+                  {t("projects.demo", lang)}
+                  <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M7 17L17 7M17 7H7m10 0v10" />
+                  </svg>
+                </a>
+              )}
+              {project.github && (
+                <a href={project.github} target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors">
+                  {t("projects.source", lang)}
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </GlassSurface>
+    ))}
+  </div>
+
+  <div class="mt-14 text-center">
+    <a href={`/projects?lang=${lang}`}
+       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[var(--color-border)] text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-1)] transition-all duration-300">
+      {t("projects.viewAll", lang)}
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14M12 5l7 7-7 7" />
+      </svg>
+    </a>
+  </div>
+</section>

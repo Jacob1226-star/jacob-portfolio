@@ -1,0 +1,18 @@
+---
+import Layout from "../components/layout/Layout.astro";
+import { t, getLocaleFromUrl } from "../lib/i18n.ts";
+
+const lang = getLocaleFromUrl(Astro.url);
+---
+
+<Layout title={t("notFound.title", lang)} currentPath={Astro.url.pathname}>
+  <div class="min-h-screen flex items-center justify-center px-6">
+    <div class="text-center">
+      <h1 class="text-8xl font-black gradient-text mb-4">404</h1>
+      <p class="text-xl text-[var(--color-text-secondary)] mb-8">{t("notFound.title", lang)}</p>
+      <a href={`/?lang=${lang}`} class="px-6 py-3 rounded-xl bg-[var(--color-accent)] text-[var(--color-surface-0)] font-semibold text-sm hover:bg-[var(--color-accent-strong)] transition-all">
+        {t("notFound.back", lang)}
+      </a>
+    </div>
+  </div>
+</Layout>

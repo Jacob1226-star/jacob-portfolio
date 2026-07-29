@@ -1,0 +1,37 @@
+---
+import { t } from "../../lib/i18n.ts";
+import { SOCIAL_LINKS } from "../../config.ts";
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+---
+
+<footer class="border-t border-[var(--color-border)] mt-20">
+  <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4">
+    <p class="text-sm text-[var(--color-text-muted)]">
+      &copy; {new Date().getFullYear()} Jacob &mdash; {t("footer.builtWith", lang)}
+    </p>
+
+    <div class="flex items-center gap-4">
+      {SOCIAL_LINKS.map((link) => (
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+        >
+          {link.name}
+        </a>
+      ))}
+      <a
+        href={`/rss.xml`}
+        class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+      >
+        {t("footer.rss", lang)}
+      </a>
+    </div>
+  </div>
+</footer>

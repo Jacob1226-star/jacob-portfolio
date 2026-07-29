@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f5f5f5"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a56db"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+  </defs>
+
+  <!-- White background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Outer ring -->
+  <circle cx="200" cy="175" r="95" fill="none" stroke="url(#ring)" stroke-width="4.5" opacity="0.9"/>
+
+  <!-- Inner ring -->
+  <circle cx="200" cy="175" r="82" fill="none" stroke="url(#ring)" stroke-width="1.2" opacity="0.35"/>
+
+  <!-- "H" letterform - two vertical strokes + crossbar -->
+  <!-- Left book page -->
+  <path d="M158 130 L158 220 Q158 225 163 225 L172 225 Q177 225 177 220 L177 175 Q177 160 163 155 L163 130 Z" fill="url(#ring)" opacity="0.85"/>
+  <!-- Right book page -->
+  <path d="M242 130 L242 220 Q242 225 237 225 L228 225 Q223 225 223 220 L223 175 Q223 160 237 155 L237 130 Z" fill="url(#ring)" opacity="0.85"/>
+  <!-- Crossbar -->
+  <rect x="158" y="168" width="84" height="14" rx="3" fill="url(#ring)" opacity="0.85"/>
+
+  <!-- Chinese name -->
+  <text x="200" y="310" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#1e3a5f" letter-spacing="4">合肥理工学院</text>
+
+  <!-- English name ring -->
+  <text x="200" y="350" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="500" fill="#64748b" letter-spacing="1.5">HEFEI INSTITUTE OF TECHNOLOGY</text>
+
+  <!-- Year -->
+  <text x="200" y="375" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#94a3b8" letter-spacing="3">2003</text>
+
+  <!-- Decorative dots -->
+  <circle cx="200" cy="74" r="1.5" fill="url(#ring)" opacity="0.4"/>
+  <circle cx="155" cy="82" r="1" fill="url(#ring)" opacity="0.3"/>
+  <circle cx="245" cy="82" r="1" fill="url(#ring)" opacity="0.3"/>
+</svg>

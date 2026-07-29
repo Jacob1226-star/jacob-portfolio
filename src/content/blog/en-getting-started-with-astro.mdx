@@ -1,0 +1,237 @@
+---
+title: "Building a Personal Website with Astro in 2026"
+description: "Why I chose Astro over Next.js for my personal site — a deep dive into the framework that ships zero JavaScript by default."
+postSlug: "en-building-personal-website-with-astro"
+date: "2026-07-20"
+tags: ["astro", "web-dev", "tutorial", "tailwind"]
+readingTime: 12
+locale: "en"
+---
+
+## Why Rebuild?
+
+I'd been sitting on the same tired portfolio for three years. It was a Gatsby site — not bad, just _old_. The dependencies were rotting, the build took 90 seconds, and honestly, I'd outgrown it.
+
+So I wrote down what I actually wanted:
+
+1. **Blazing fast** — I wanted perfect Lighthouse scores, no excuses
+2. **Content-first** — Blog posts and project showcases are the core, not an afterthought
+3. **Minimal JavaScript** — Only where interactivity truly needs it; the rest should be HTML
+4. **Modern DX** — TypeScript, MDX, component-based architecture, hot reload in milliseconds
+5. **Bilingual from day one** — English and Chinese, no retrofitting later
+6. **Actually fun to work on** — If maintaining my own site feels like a chore, I've failed
+
+## Evaluating the Field
+
+I took each candidate framework and built a toy version of my site with it. Here's the scorecard:
+
+| Framework | Lighthouse | Build Time | JS Bundle | DX | Verdict |
+|-----------|-----------|------------|-----------|-----|---------|
+| **Next.js 15** | 85-92 | 18s | 87KB+ | Great | Overkill for content |
+| **Gatsby** | 88-94 | 90s | 60KB+ | Declining | Too slow, too heavy |
+| **Hugo** | 100 | `<1s` | 0KB | Rough | Templating feels 2016 |
+| **Eleventy** | 100 | 3s | 0KB | Good | No component model |
+| **Astro 5** | **100** | **4s** | **0KB** | **Great** | Just right |
+
+Next.js is an incredible framework — for applications. But my personal site is a _document_ with interactive garnishes, not an app. Shipping 87KB of React runtime to render a blog post feels like using a flamethrower to light a candle.
+
+Hugo and Eleventy produce beautiful, fast output, but their templating languages (Go templates, Nunjucks, Liquid) make me miss JSX every time I need to compose UI.
+
+**Astro hit the sweet spot**: JSX-like component syntax, zero JS output by default, and the ability to drop in React/Vue/Svelte exactly where I need interactivity.
+
+## The "Zero JS by Default" Philosophy
+
+Here's the thing that clicked for me: most content on the web doesn't need JavaScript.
+
+A blog post? Static content. A project description? Static. A timeline of work experience? Also static. Yet most frameworks ship a full JavaScript runtime to render these things.
+
+Astro renders everything to **pure HTML at build time**. The result:
+
+- **0 KB of JavaScript** on the initial page load for purely static pages
+- **100/100 Lighthouse scores** out of the box — no optimization required
+- **Instant time-to-interactive** — there's nothing to hydrate, nothing to parse, nothing to execute
+
+My `/about` page? 0 KB of JS. The blog listing? 0 KB. The project showcase grid? 0 KB. Only pages with actual interactive elements — the 3D hero, the tilted cards, the fluid cursor — ship JavaScript, and even those load asynchronously.
+
+## Islands: Interactive Components Without the Bloat
+
+Astro's killer feature is the **Islands Architecture**. Think of each interactive component as an island in a sea of static HTML. Each island hydrates independently.
+
+Here's how I use it for the 3D tilted project cards on my homepage:
+
+```astro
+---
+// This runs at build time — zero JS shipped
+import TiltedCard from "../components/react/TiltedCard";
+import { PROJECTS } from "../config.ts";
+---
+
+<div class="bento-grid">
+  {PROJECTS.filter(p => p.featured).map(project => (
+    <!-- Only this component ships JS; everything around it is pure HTML -->
+    <TiltedCard client:load>
+      <ProjectContent data={project} />
+    </TiltedCard>
+  ))}
+</div>
+```
+
+The `client:load` directive tells Astro: "hydrate this component immediately." Other directives like `client:visible` (lazy-load when scrolled into view) and `client:idle` (load when the browser is free) give you fine-grained control over when JavaScript loads.
+
+The rest of the page — the header, the footer, the section headings, the skill tags — are all pure HTML. No JavaScript. No hydration. Just content.
+
+## Content Collections: Type-Safe Blogging
+
+Before Astro, my blog posts were a folder of loose Markdown files with no structure, no validation, and no guarantee that I'd remembered to include a required frontmatter field.
+
+Content Collections changed that. Every blog post is validated against a Zod schema at build time:
+
+```typescript
+// src/content/config.ts
+import { defineCollection, z } from "astro:content";
+
+const blogCollection = defineCollection({
+  type: "content",
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    postSlug: z.string(),
+    date: z.string(),
+    tags: z.array(z.string()).default([]),
+    readingTime: z.number().default(5),
+    locale: z.enum(["en", "zh"]),
+    ogImage: z.string().optional(),
+  }),
+});
+
+export const collections = { blog: blogCollection };
+```
+
+If I forget to include `date` on a post, the build fails with a clear error telling me exactly which file and which field. If I typo `locale: "fr"` instead of `"zh"`, Zod catches it. This is the kind of safety net that makes maintaining a blog feel professional rather than precarious.
+
+## Styling with Tailwind CSS v4
+
+I went with Tailwind v4 for this project — partly because it's genuinely productive, and partly because I wanted to kick the tires on the new CSS-first configuration.
+
+Tailwind v4 uses CSS variables for theming instead of a `tailwind.config.js` file:
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #06d6a0;
+  --color-accent-purple: #7c3aed;
+  --color-surface-0: #0a0a0a;
+  --color-surface-1: #111111;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+```
+
+This means my entire theme — colors, fonts, border radii, shadows — lives in one CSS file. No more `tailwind.config.js` sprawl. Combined with the `@tailwindcss/vite` plugin, it's a one-line addition to `astro.config.mjs`.
+
+The dark-first design system uses semantic color tokens (`--color-surface-0` through `--color-surface-3`) and a glassmorphism utility class:
+
+```css
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+```
+
+## Bilingual Setup Without the Headache
+
+This was the feature I worried about most. i18n has a reputation for being painful. My approach ended up being straightforward:
+
+1. **Translation table** — a single `src/lib/i18n.ts` file with every UI string in both languages
+2. **URL parameter** — `?lang=zh` switches to Chinese, `?lang=en` (or no param) defaults to English
+3. **Locale-prefixed blog slugs** — `en-building-personal-website-with-astro` vs `zh-building-personal-website-with-astro` so each translation gets its own URL
+4. **Language switcher** — a single link in the header that flips the `?lang=` parameter
+
+```typescript
+export function t(key: string, locale: string): string {
+  return translations[key]?.[locale] ?? translations[key]?.en ?? key;
+}
+
+export function getLocaleFromUrl(url: URL): string {
+  const param = url.searchParams.get("lang");
+  if (param === "zh" || param === "en") return param;
+  return "en";
+}
+```
+
+Every component receives a `lang` prop, and the `t()` function handles the rest. It's not as magical as Astro's built-in i18n routing (which works best in SSR mode), but for a fully static site it's simple, predictable, and zero-overhead.
+
+## The Fluid Cursor Effect
+
+I stumbled across the `@ar-dacity/ardacity-splash-cursor` package while browsing npm and immediately knew I needed it. It's a WebGL fluid simulation that reacts to mouse movement — like colored ink swirling through water.
+
+The integration was surprisingly simple:
+
+```tsx
+// src/components/react/SplashCursorWrapper.tsx
+import SplashCursor from "../ArDacityUi/SplashCursor/SplashCursor";
+
+export default function SplashCursorWrapper() {
+  return (
+    <SplashCursor
+      DENSITY_DISSIPATION={3.5}
+      VELOCITY_DISSIPATION={2}
+      PRESSURE={0.1}
+      CURL={3}
+      SPLAT_RADIUS={0.2}
+      SPLAT_FORCE={6000}
+      COLOR_UPDATE_SPEED={10}
+      SHADING
+      BACK_COLOR={{ r: 0.157, g: 0.447, b: 0.243 }}
+      TRANSPARENT
+    />
+  );
+}
+```
+
+It runs in a React island (`client:load`) so it doesn't block the page. The deep green `#28723e` matches my site's accent color, and the physics parameters (CURL=3 for nice swirl patterns, SPLAT_FORCE=6000 for responsive feedback) make it feel satisfying without being distracting. I've gotten more compliments on this cursor effect than anything else on the site.
+
+## Deployment: Cloudflare Pages
+
+I chose Cloudflare Pages over Vercel for two reasons:
+
+1. **Better China accessibility** — Vercel's edge network has intermittent issues from mainland China; Cloudflare's is more reliable
+2. **Unlimited bandwidth** — even on the free tier, there's no cap
+
+The deploy is a single command: connect the GitHub repo, set the build command to `npm run build`, and the output directory to `dist`. Every push to `main` triggers an automatic deploy. Builds take about 35 seconds, most of which is the Three.js bundle.
+
+## The Numbers
+
+After all the optimization, here's the performance profile of the finished site:
+
+| Metric | Homepage | Blog Post | About Page |
+|--------|----------|-----------|------------|
+| **Page weight (HTML)** | 4.7 KB | 8.2 KB | 3.1 KB |
+| **JS (above fold)** | 0 KB | 0 KB | 0 KB |
+| **JS (async islands)** | 253 KB | 45 KB | 0 KB |
+| **Lighthouse Performance** | 98 | 100 | 100 |
+| **First Contentful Paint** | 0.6s | 0.4s | 0.3s |
+| **Time to Interactive** | 0.8s | 0.4s | 0.3s |
+
+The homepage is heavier because of the 3D scene (253 KB gzipped, loaded asynchronously after the page renders). Every other page ships minimal or zero JavaScript. The blog posts are pure HTML + CSS — they load instantly.
+
+## What I'd Do Differently
+
+No project is perfect. A few things I'd reconsider:
+
+- **Astro's i18n routing** — I opted for query-parameter-based language switching (`?lang=zh`) instead of Astro's built-in prefix routing (`/zh/blog/...`). For a fully static site, the built-in routing requires more configuration than it's worth. If I ever switch to SSR, I'd revisit this.
+- **The 3D scene weight** — 253 KB gzipped is still a lot, even loaded async. I could probably halve it by using a simpler geometry, fewer particles, and a smaller Drei bundle. But honestly? It loads after the page is interactive, and nobody has complained.
+- **Tailwind v4's maturity** — The CSS-first configuration is elegant but the ecosystem (plugins, community snippets, IDE integrations) is still catching up from v3. Nothing broke, but I spent more time reading changelogs than I expected.
+
+## Should You Use Astro?
+
+If you're building a blog, a portfolio, a marketing site, or a documentation site — **yes, use Astro**. It's the right level of abstraction for content-first websites in 2026.
+
+If you're building a SaaS dashboard, a real-time collaboration tool, or anything that requires complex client-side state — use Next.js or Remix. Astro islands are great for isolated interactivity, but they're not designed for app-level state management.
+
+My rule of thumb: if 80%+ of your pages are static content, use Astro. If 80%+ of your pages are interactive, use Next.js. This site is 95% static, and the 5% that's interactive (3D scene, tilted cards, fluid cursor) fits perfectly into the islands model.
+
+The source code for this entire site is open-source. Feel free to fork it, steal the cursor effect, or use it as a reference for your own Astro project.

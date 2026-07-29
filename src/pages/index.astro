@@ -1,0 +1,58 @@
+---
+import Layout from "../components/layout/Layout.astro";
+import HeroSection from "../components/home/HeroSection.astro";
+import BentoGrid from "../components/home/BentoGrid.astro";
+import SkillsSection from "../components/home/SkillsSection.astro";
+import TimelineSection from "../components/home/TimelineSection.astro";
+import LogoloopSection from "../components/home/LogoloopSection.astro";
+import { getLocaleFromUrl } from "../lib/i18n.ts";
+
+const lang = getLocaleFromUrl(Astro.url);
+---
+
+<Layout
+  title="Jacob — Developer & AI Explorer"
+  description="Personal website of Jacob — full-stack developer, AI explorer, and lifelong learner."
+  currentPath={Astro.url.pathname}
+>
+  <HeroSection lang={lang} />
+  <BentoGrid lang={lang} />
+  <SkillsSection lang={lang} />
+  <TimelineSection lang={lang} />
+  <LogoloopSection />
+
+  <script>
+    import gsap from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.querySelectorAll("section[id] > div:first-child, .bento-grid > div").forEach((el) => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    });
+
+    gsap.to("#hero .absolute.inset-0.bg-gradient-to-b", {
+      y: 100,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
+  </script>
+</Layout>

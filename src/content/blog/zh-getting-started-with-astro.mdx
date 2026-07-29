@@ -1,0 +1,241 @@
+---
+title: "2026 年用 Astro 搭建个人网站——从选型到部署的完整记录"
+description: "为什么我在 Next.js 和 Astro 之间选择了后者？从框架对比、群岛架构、内容集合、双语方案到 Cloudflare Pages 部署的完整复盘。"
+postSlug: "zh-building-personal-website-with-astro"
+date: "2026-07-20"
+tags: ["astro", "web-dev", "tutorial", "tailwind"]
+readingTime: 12
+locale: "zh"
+---
+
+## 为什么要重建？
+
+上一版个人网站是 Gatsby 搭的，用了三年，依赖腐烂、构建要 90 秒，每次更新都是一场小折磨。
+
+于是我把真正的需求写下来：
+
+1. **速度要快** — Lighthouse 满分，不容妥协
+2. **内容优先** — 博客和项目展示是核心，不是附属品
+3. **JavaScript 最小化** — 只在实际需要交互的地方才加载 JS
+4. **现代开发体验** — TypeScript、MDX、组件化、毫秒级热更新
+5. **从第一天就支持双语** — 中英文，不事后补救
+6. **维护不痛苦** — 如果更新自己的网站是种折磨，那就失败了
+
+## 框架对比：用实际代码说话
+
+我拿每个候选框架都搭了一个原型。结论如下：
+
+| 框架 | Lighthouse | 构建时间 | JS 体积 | 开发体验 | 评价 |
+|------|-----------|----------|---------|---------|------|
+| **Next.js 15** | 85-92 | 18s | 87KB+ | 优秀 | 大材小用 |
+| **Gatsby** | 88-94 | 90s | 60KB+ | 下滑 | 太慢太重 |
+| **Hugo** | 100 | `<1s` | 0KB | 陈旧 | 模板语法像 2016 年 |
+| **Eleventy** | 100 | 3s | 0KB | 不错 | 缺少组件模型 |
+| **Astro 5** | **100** | **4s** | **0KB** | **优秀** | 恰到好处 |
+
+Next.js 是出色的框架——但它是为**应用**设计的，不是为**内容网站**设计的。为了渲染一篇博客文章而加载 87KB 的 React 运行时，就像用火焰喷射器点蜡烛。
+
+Hugo 和 Eleventy 产出的静态文件确实漂亮，但它们的模板语法（Go template、Nunjucks、Liquid）让我每次组合 UI 时都怀念 JSX。
+
+**Astro 完美击中甜蜜点**：类 JSX 的组件语法 + 默认零 JS 输出 + 在需要交互的地方自由嵌入 React/Vue/Svelte。
+
+## "默认零 JS" 不是口号，是设计哲学
+
+Astro 的核心洞察很简单：Web 上大多数内容不需要 JavaScript。
+
+一篇博客文章？静态内容。一个项目描述？静态内容。工作经历时间线？也是静态的。然而大多数框架为了渲染这些东西，硬要塞给你一个完整的 JS 运行时。
+
+Astro 在**构建时**把一切渲染为纯 HTML。结果：
+
+- 初始页面加载 **0 KB JavaScript**
+- 开箱即用 **100/100 Lighthouse 分数** — 不需要任何优化
+- **即时可交互** — 没有任何需要水合的内容，没有需要解析的脚本
+
+我的 `/about` 页面？0 KB JS。博客列表页？0 KB。项目展示页？0 KB。只有真正包含交互元素的页面——3D Hero、倾斜卡片、流体光标——才会加载 JS，而且全是异步加载。
+
+## 群岛架构：交互只在需要时唤醒
+
+这是 Astro 最亮眼的特性。每个交互组件像一座孤岛，漂浮在静态 HTML 的海洋里。每座岛独立水合，互不干扰。
+
+这是我的首页 Bento 网格项目卡片：
+
+```astro
+---
+// 这部分在构建时运行——不发送任何 JS
+import TiltedCard from "../components/react/TiltedCard";
+import { PROJECTS } from "../config.ts";
+---
+
+<div class="bento-grid">
+  {PROJECTS.filter(p => p.featured).map(project => (
+    <!-- 只有这个组件需要 JS；周围全是纯 HTML -->
+    <TiltedCard client:load>
+      <ProjectContent data={project} />
+    </TiltedCard>
+  ))}
+</div>
+```
+
+`client:load` 指令告诉 Astro："立即水合这个组件"。其他指令如 `client:visible`（滚动到视口才加载）和 `client:idle`（浏览器空闲时加载）让你精细控制 JS 何时执行。
+
+页面其余部分——导航栏、页脚、区块标题、技能标签——全是纯 HTML。没有 JavaScript。没有水合。只有内容。
+
+## 内容集合：类型安全的博客系统
+
+以前我的博客就是一堆散装的 Markdown 文件，没有结构约束，没有校验，经常忘记必填的 frontmatter 字段。
+
+内容集合彻底改变了这一点。每篇博客文章在构建时都会通过 Zod schema 校验：
+
+```typescript
+// src/content/config.ts
+import { defineCollection, z } from "astro:content";
+
+const blogCollection = defineCollection({
+  type: "content",
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    postSlug: z.string(),
+    date: z.string(),
+    tags: z.array(z.string()).default([]),
+    readingTime: z.number().default(5),
+    locale: z.enum(["en", "zh"]),
+    ogImage: z.string().optional(),
+  }),
+});
+
+export const collections = { blog: blogCollection };
+```
+
+如果我忘记写 `date`，构建直接失败，告诉我哪个文件的哪个字段有问题。如果我把 `locale` 写成 `"fr"` 而不是 `"zh"`，Zod 当场拦截。这种安全网络让维护博客变得专业而非提心吊胆。
+
+配合 MDX，你可以在 Markdown 中直接嵌入 React 组件——非常适合博客文章中的交互式演示。虽然这篇文章没有用这个功能，但未来写机器学习相关文章时，我可以直接在文中嵌入可交互的 demo。
+
+## Tailwind CSS v4：CSS 优先的主题配置
+
+这个项目用的是 Tailwind v4——一部分是因为确实好用，一部分是想亲身体验新版 CSS-first 的配置方式。
+
+Tailwind v4 用 CSS 变量替代了 `tailwind.config.js`：
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #06d6a0;
+  --color-accent-purple: #7c3aed;
+  --color-surface-0: #0a0a0a;
+  --color-surface-1: #111111;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+```
+
+这意味着整个主题——颜色、字体、圆角、阴影——全部集中在一个 CSS 文件里。不再有 `tailwind.config.js` 的蔓延。
+
+设计师朋友告诉我这叫 "design token" 系统，本质上就是把设计决策语义化。`--color-surface-0` 代表最深的背景色，`--color-surface-1` 是卡片背景，以此类推。亮色模式下这些变量的值会翻转——我在 `global.css` 里用 `[data-theme="light"]` 选择器统一切换。
+
+玻璃态导航栏只用了一个 CSS class：
+
+```css
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+```
+
+## 双语方案：简单粗暴，零运行时开销
+
+国际化是我最担心的功能。i18n 出了名的难搞。但我的方案出奇地简单：
+
+1. **翻译表** — 单个 `src/lib/i18n.ts` 文件，包含所有 UI 字符串的中英文版本
+2. **URL 参数** — `?lang=zh` 切换中文，`?lang=en`（或不带参数）默认英文
+3. **区分语言的博客 slug** — `en-building-personal-website-with-astro` vs `zh-building-personal-website-with-astro`，每种语言独立 URL
+4. **语言切换器** — 导航栏右侧一个链接，切换 `?lang=` 参数
+
+```typescript
+export function t(key: string, locale: string): string {
+  return translations[key]?.[locale] ?? translations[key]?.en ?? key;
+}
+
+export function getLocaleFromUrl(url: URL): string {
+  const param = url.searchParams.get("lang");
+  if (param === "zh" || param === "en") return param;
+  return "en";
+}
+```
+
+每个组件接收一个 `lang` prop，`t()` 函数处理剩下的事。不像 Astro 内置的 i18n 路由那么"魔法"（那个在 SSR 模式下效果最好），但对于纯静态站点来说，这个方案简单、可预测、零运行时开销。
+
+## 流体光标：意外的惊喜
+
+我在 npm 上偶然发现了 `@ar-dacity/ardacity-splash-cursor` 这个包——一个 WebGL 流体模拟，鼠标移动时像彩色墨水在水中扩散。一眼就爱上了。
+
+集成非常简单：
+
+```tsx
+// src/components/react/SplashCursorWrapper.tsx
+import SplashCursor from "../ArDacityUi/SplashCursor/SplashCursor";
+
+export default function SplashCursorWrapper() {
+  return (
+    <SplashCursor
+      DENSITY_DISSIPATION={3.5}
+      VELOCITY_DISSIPATION={2}
+      PRESSURE={0.1}
+      CURL={3}
+      SPLAT_RADIUS={0.2}
+      SPLAT_FORCE={6000}
+      COLOR_UPDATE_SPEED={10}
+      SHADING
+      BACK_COLOR={{ r: 0.157, g: 0.447, b: 0.243 }}
+      TRANSPARENT
+    />
+  );
+}
+```
+
+它在 React 岛屿中运行（`client:load`），不阻塞页面。深绿色 `#28723e` 呼应网站主色调，物理参数精心调试——`CURL=3` 产生漂亮的漩涡纹路，`SPLAT_FORCE=6000` 让鼠标反馈灵敏而不刺眼。这个光标效果成了整个网站收到最多好评的细节。
+
+## 部署：为什么选 Cloudflare Pages
+
+我选了 Cloudflare Pages 而不是 Vercel，两个原因：
+
+1. **国内访问更稳定** — Vercel 在国内间歇性抽风大家懂的；Cloudflare 好很多
+2. **免费带宽无上限** — Vercel 免费 100GB，Cloudflare 不设限
+
+部署就是一条命令的事：关联 GitHub 仓库，构建命令写 `npm run build`，输出目录写 `dist`。每次往 `main` 分支推送代码自动触发部署。构建大约 35 秒，大部分时间花在 Three.js 打包上。
+
+## 数据说话
+
+优化完成后，各页面的性能数据：
+
+| 指标 | 首页 | 博客文章 | 关于页 |
+|------|------|---------|--------|
+| **页面体积 (HTML)** | 4.7 KB | 8.2 KB | 3.1 KB |
+| **首屏 JS** | 0 KB | 0 KB | 0 KB |
+| **异步 JS** | 253 KB | 45 KB | 0 KB |
+| **Lighthouse 性能** | 98 | 100 | 100 |
+| **首次内容绘制** | 0.6s | 0.4s | 0.3s |
+| **可交互时间** | 0.8s | 0.4s | 0.3s |
+
+首页因为 3D 场景的原因稍重（253 KB gzip），但异步加载，不阻塞渲染。其他页面几乎不加载 JS。博客文章是纯 HTML + CSS——瞬间加载。
+
+## 反思：做得不够好的地方
+
+没有项目是完美的。一些我会重新考虑的点：
+
+- **i18n 方案** — 我选了 URL 参数（`?lang=zh`）而非 Astro 内置的前缀路由（`/zh/blog/...`）。纯静态站下内置路由需要的配置比收益多。如果以后切到 SSR，我会重新评估。
+- **3D 场景的体积** — 253 KB gzip 还是太多了，即使是异步加载。用一个更简单的几何体、更少的粒子、更小的 Drei 包，大概能减半。但说实话，它在页面可交互之后才加载，至今没人抱怨。
+- **Tailwind v4 的成熟度** — CSS-first 配置很优雅，但生态（插件、社区片段、IDE 集成）还在从 v3 追赶。没出大问题，只是读 changelog 的时间比预期的多。
+
+## 你该用 Astro 吗？
+
+如果你在搭博客、作品集、营销网站或文档站——**用 Astro**。对于 2026 年的内容优先型网站，它是正确的抽象层级。
+
+如果你在搭 SaaS 仪表盘、实时协作工具或任何需要复杂客户端状态管理的应用——用 Next.js 或 Remix。Astro 岛屿适合独立的交互单元，但不是为应用级状态管理设计的。
+
+我的判断标准：如果 80%+ 的页面是静态内容，用 Astro。如果 80%+ 的页面是交互式应用，用 Next.js。
+
+这个网站 95% 是静态的，剩下 5% 的交互部分（3D 场景、倾斜卡片、流体光标）完美契合群岛模型。全部源代码开源，欢迎 fork、借鉴光标效果、或者作为你自己的 Astro 项目参考。

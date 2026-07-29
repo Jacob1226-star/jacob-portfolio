@@ -1,0 +1,64 @@
+---
+import Layout from "../../components/layout/Layout.astro";
+import BlogCard from "../../components/blog/BlogCard.astro";
+import { t, getLocaleFromUrl } from "../../lib/i18n.ts";
+import { BLOG } from "../../config.ts";
+
+const lang = getLocaleFromUrl(Astro.url);
+
+const postImports = import.meta.glob("../../content/blog/*.mdx", { eager: true });
+const allPosts = Object.values(postImports);
+const localePosts = allPosts
+  .filter((post: any) => post.frontmatter.locale === lang)
+  .sort((a: any, b: any) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime());
+
+const postsPerPage = BLOG.postsPerPage;
+const page = Number(Astro.url.searchParams.get("page") || "1");
+const totalPages = Math.ceil(localePosts.length / postsPerPage);
+const paginatedPosts = localePosts.slice((page - 1) * postsPerPage, page * postsPerPage);
+---
+
+<Layout title={t("blog.title", lang)} description={t("blog.subtitle", lang)} currentPath={Astro.url.pathname}>
+  <div class="max-w-4xl mx-auto px-6 pt-28 pb-16">
+    <div class="text-center mb-16">
+      <h1 class="gradient-text mb-4">{t("blog.title", lang)}</h1>
+      <p class="text-[var(--color-text-secondary)] text-lg">{t("blog.subtitle", lang)}</p>
+    </div>
+
+    {paginatedPosts.length === 0 ? (
+      <div class="text-center py-20">
+        <p class="text-[var(--color-text-muted)] text-lg">{t("blog.noPosts", lang)}</p>
+      </div>
+    ) : (
+      <div class="grid gap-6 md:grid-cols-2">
+        {paginatedPosts.map((post: any) => (
+          <BlogCard
+            title={post.frontmatter.title}
+            description={post.frontmatter.description}
+            slug={post.frontmatter.postSlug}
+            date={post.frontmatter.date}
+            tags={post.frontmatter.tags || []}
+            readingTime={post.frontmatter.readingTime || 5}
+            lang={lang}
+          />
+        ))}
+      </div>
+    )}
+
+    {totalPages > 1 && (
+      <nav class="flex justify-center gap-4 mt-12">
+        {page > 1 && (
+          <a href={`/blog?lang=${lang}&page=${page - 1}`} class="px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] transition-colors">
+            ← Previous
+          </a>
+        )}
+        <span class="px-4 py-2 text-sm text-[var(--color-text-muted)]">{page} / {totalPages}</span>
+        {page < totalPages && (
+          <a href={`/blog?lang=${lang}&page=${page + 1}`} class="px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] transition-colors">
+            Next →
+          </a>
+        )}
+      </nav>
+    )}
+  </div>
+</Layout>

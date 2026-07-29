@@ -1,0 +1,44 @@
+---
+import { t } from "../../lib/i18n.ts";
+import { SKILLS } from "../../config.ts";
+
+interface Props { lang: string; }
+const { lang } = Astro.props;
+
+const categories: Record<string, string> = {
+  language: lang === "zh" ? "语言" : "Languages",
+  frontend: lang === "zh" ? "前端" : "Frontend",
+  backend: lang === "zh" ? "后端" : "Backend",
+  database: lang === "zh" ? "数据库" : "Database",
+  ml: lang === "zh" ? "AI/ML" : "AI/ML",
+  tool: lang === "zh" ? "工具" : "Tools",
+};
+
+const categoryColors: Record<string, string> = {
+  language: "#06d6a0", frontend: "#7c3aed", backend: "#f59e0b",
+  database: "#3b82f6", ml: "#ec4899", tool: "#6b7280",
+};
+---
+
+<section id="skills" class="max-w-6xl mx-auto px-6 py-24 border-t border-[var(--color-border)]">
+  <div class="text-center mb-16">
+    <h2 class="gradient-text mb-4">{t("skills.title", lang)}</h2>
+    <p class="text-[var(--color-text-secondary)] text-lg">{t("skills.subtitle", lang)}</p>
+  </div>
+  <div class="flex flex-wrap justify-center gap-3 max-w-3xl mx-auto">
+    {SKILLS.map((skill) => (
+      <span class="px-4 py-2 rounded-xl text-sm font-medium border transition-all duration-300 hover:scale-105 cursor-default"
+            style={`color: ${categoryColors[skill.category]}; border-color: ${categoryColors[skill.category]}30; background: ${categoryColors[skill.category]}08;`}>
+        {skill.name}
+      </span>
+    ))}
+  </div>
+  <div class="flex flex-wrap justify-center gap-4 mt-8">
+    {Object.entries(categories).map(([key, label]) => (
+      <div class="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+        <span class="w-2.5 h-2.5 rounded-full" style={`background: ${categoryColors[key]}`}></span>
+        {label}
+      </div>
+    ))}
+  </div>
+</section>

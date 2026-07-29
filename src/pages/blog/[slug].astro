@@ -1,0 +1,82 @@
+---
+import Layout from "../../components/layout/Layout.astro";
+import ViewCounter from "../../components/shared/ViewCounter.astro";
+import GiscusComments from "../../components/shared/GiscusComments.astro";
+import { t, getLocaleFromUrl } from "../../lib/i18n.ts";
+
+export async function getStaticPaths() {
+  const postImports = import.meta.glob("../../content/blog/*.mdx", { eager: true });
+  const posts = Object.values(postImports);
+  return posts.map((post: any) => ({
+    params: { slug: post.frontmatter.postSlug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props as any;
+const { Content } = post;
+const { frontmatter } = post;
+const lang = getLocaleFromUrl(Astro.url);
+
+const formattedDate = new Date(frontmatter.date).toLocaleDateString(
+  lang === "zh" ? "zh-CN" : "en-US",
+  { year: "numeric", month: "long", day: "numeric" }
+);
+---
+
+<Layout title={frontmatter.title} description={frontmatter.description} ogImage={frontmatter.ogImage} currentPath={Astro.url.pathname}>
+  <article class="max-w-3xl mx-auto px-6 pt-28 pb-16">
+    <a href={`/blog?lang=${lang}`} class="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors mb-8">
+      ← {t("blog.backToList", lang)}
+    </a>
+
+    <header class="mb-10">
+      <h1 class="text-3xl md:text-4xl font-bold text-[var(--color-text-primary)] mb-4 leading-tight">{frontmatter.title}</h1>
+      <div class="flex flex-wrap items-center gap-4 text-sm text-[var(--color-text-muted)]">
+        <div class="flex items-center gap-3">
+          <time datetime={frontmatter.date} class="font-mono">{t("blog.publishedOn", lang)} {formattedDate}</time>
+          <span>·</span>
+          <span>{frontmatter.readingTime || 5} {t("blog.minRead", lang)}</span>
+        </div>
+        <ViewCounter slug={frontmatter.postSlug} />
+      </div>
+      {frontmatter.tags && frontmatter.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 mt-4">
+          <span class="text-xs text-[var(--color-text-muted)]">{t("blog.tags", lang)}:</span>
+          {frontmatter.tags.map((tag: string) => (
+            <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div id="reading-progress" class="fixed top-16 left-0 h-0.5 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-purple)] z-40 transition-[width] duration-150" style="width: 0%"></div>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <hr class="my-12 border-[var(--color-border)]" />
+    <GiscusComments lang={lang} />
+  </article>
+</Layout>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+
+  const progressBar = document.getElementById("reading-progress");
+  if (progressBar) {
+    gsap.to(progressBar, {
+      width: "100%",
+      ease: "none",
+      scrollTrigger: {
+        trigger: "article",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.3,
+      },
+    });
+  }
+</script>

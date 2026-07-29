@@ -1,0 +1,17 @@
+---
+import Layout from "../components/layout/Layout.astro";
+import GiscusComments from "../components/shared/GiscusComments.astro";
+import { t, getLocaleFromUrl } from "../lib/i18n.ts";
+
+const lang = getLocaleFromUrl(Astro.url);
+---
+
+<Layout title={t("guestbook.title", lang)} description={t("guestbook.subtitle", lang)} currentPath={Astro.url.pathname}>
+  <div class="max-w-3xl mx-auto px-6 pt-28 pb-16">
+    <div class="text-center mb-12">
+      <h1 class="gradient-text mb-4">{t("guestbook.title", lang)}</h1>
+      <p class="text-[var(--color-text-secondary)] text-lg">{t("guestbook.subtitle", lang)}</p>
+    </div>
+    <GiscusComments lang={lang} />
+  </div>
+</Layout>

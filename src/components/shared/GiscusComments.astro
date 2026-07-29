@@ -1,0 +1,88 @@
+---
+import { t } from "../../lib/i18n.ts";
+
+interface Props { lang: string; }
+const { lang } = Astro.props;
+
+// Check if Giscus is configured (non-placeholder repo ID)
+const isConfigured = true;
+---
+
+<div id="guestbook-section" class="max-w-2xl mx-auto py-12">
+  <h2 class="text-2xl font-bold mb-2 text-[var(--color-text-primary)]">{t("guestbook.title", lang)}</h2>
+  <p class="text-[var(--color-text-secondary)] mb-8">{t("guestbook.subtitle", lang)}</p>
+
+  {isConfigured ? (
+    <>
+      <div class="giscus"></div>
+      <script src="https://giscus.app/client.js"
+        data-repo="Jacob1226-star/jacob-portfolio"
+        data-repo-id="R_kgDOSf2ejg"
+        data-category="General"
+        data-category-id="DIC_kwDOSf2ejs4DCO0b"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="dark"
+        data-lang={lang === "zh" ? "zh-CN" : "en"}
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async>
+      </script>
+      <script>
+        function updateGiscusTheme() {
+          const theme = document.documentElement.getAttribute("data-theme");
+          const giscusTheme = theme === "dark" ? "dark" : "light";
+          const iframe = document.querySelector(".giscus-frame");
+          if (iframe) {
+            iframe.contentWindow?.postMessage(
+              { giscus: { setConfig: { theme: giscusTheme } } },
+              "https://giscus.app"
+            );
+          }
+        }
+        const observer = new MutationObserver(() => updateGiscusTheme());
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      </script>
+    </>
+  ) : (
+    <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-1)] p-8 text-center">
+      <svg class="w-12 h-12 mx-auto mb-4 text-[var(--color-text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+      <p class="text-[var(--color-text-secondary)] mb-4 text-sm leading-relaxed">
+        {lang === "zh"
+          ? "留言功能即将启用。配置 Giscus 后即可在此留言。"
+          : "Comments coming soon. They'll appear here once Giscus is set up."}
+      </p>
+      <details class="text-left text-xs text-[var(--color-text-muted)] max-w-md mx-auto">
+        <summary class="cursor-pointer hover:text-[var(--color-text-secondary)] transition-colors text-center">
+          {lang === "zh" ? "如何配置？" : "How to set up?"}
+        </summary>
+        <ol class="list-decimal pl-4 mt-3 space-y-1.5 leading-relaxed">
+          {lang === "zh" ? (
+            <>
+              <li>在 GitHub 创建一个公开仓库（或使用现有仓库）</li>
+              <li>安装 <a href="https://github.com/apps/giscus" class="text-[var(--color-accent)] hover:underline">Giscus GitHub App</a> 到该仓库</li>
+              <li>在仓库 Settings → Features 中启用 Discussions</li>
+              <li>访问 <a href="https://giscus.app/zh-CN" class="text-[var(--color-accent)] hover:underline">giscus.app</a> 生成配置代码</li>
+              <li>将生成的 repo、repo-id、category-id 填入 <code class="text-[var(--color-accent)]">GiscusComments.astro</code></li>
+              <li>将 <code class="text-[var(--color-accent)]">isConfigured</code> 改为 <code class="text-[var(--color-accent)]">true</code></li>
+            </>
+          ) : (
+            <>
+              <li>Create a public GitHub repository (or use an existing one)</li>
+              <li>Install the <a href="https://github.com/apps/giscus" class="text-[var(--color-accent)] hover:underline">Giscus GitHub App</a> on that repo</li>
+              <li>Enable Discussions in repo Settings → Features</li>
+              <li>Go to <a href="https://giscus.app" class="text-[var(--color-accent)] hover:underline">giscus.app</a> to generate your config</li>
+              <li>Fill in the repo, repo-id, and category-id in <code class="text-[var(--color-accent)]">GiscusComments.astro</code></li>
+              <li>Set <code class="text-[var(--color-accent)]">isConfigured</code> to <code class="text-[var(--color-accent)]">true</code></li>
+            </>
+          )}
+        </ol>
+      </details>
+    </div>
+  )}
+</div>
