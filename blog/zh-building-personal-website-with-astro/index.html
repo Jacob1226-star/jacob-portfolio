@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>2026 年用 Astro 搭建个人网站——从选型到部署的完整记录</title><meta name="description" content="为什么我在 Next.js 和 Astro 之间选择了后者？从框架对比、群岛架构、内容集合、双语方案到 Cloudflare Pages 部署的完整复盘。"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph --><meta property="og:title" content="2026 年用 Astro 搭建个人网站——从选型到部署的完整记录"><meta property="og:description" content="为什么我在 Next.js 和 Astro 之间选择了后者？从框架对比、群岛架构、内容集合、双语方案到 Cloudflare Pages 部署的完整复盘。"><meta property="og:type" content="website"><meta property="og:image" content="/og-image.png"><!-- Preload fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><!-- Theme script: runs before paint to prevent flash --><script>
+      (function() {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script><link rel="stylesheet" href="/_astro/about.BsdbwSyH.css"><style>[data-astro-transition-scope="astro-w335yabn-1"] { view-transition-name: astro-w335yabn-1; }@layer astro { ::view-transition-old(astro-w335yabn-1) { animation: none; opacity: 0; mix-blend-mode: normal; }::view-transition-new(astro-w335yabn-1) { animation: none; mix-blend-mode: normal; }::view-transition-group(astro-w335yabn-1) { animation: none } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-w335yabn-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-w335yabn-1"] { animation: none; mix-blend-mode: normal; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-w335yabn-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-w335yabn-1"] { animation: none; mix-blend-mode: normal; }</style></head> <body> <header class="fixed top-0 left-0 right-0 z-50 glass" data-astro-transition-persist="header" data-astro-transition-scope="astro-w335yabn-1"> <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between"> <!-- Logo --> <a href="/?lang=en" class="text-lg font-bold gradient-text hover:opacity-80 transition-opacity"> Jacob </a> <!-- Desktop nav --> <ul class="hidden md:flex items-center gap-1"> <li> <a href="/?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> Home </a> </li><li> <a href="/blog?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-accent)] bg-[var(--color-accent)]/10"> Blog </a> </li><li> <a href="/projects?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> Projects </a> </li><li> <a href="/about?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> About </a> </li><li> <a href="/guestbook?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> Guestbook </a> </li> </ul> <!-- Right side: language switcher + theme toggle --> <div class="flex items-center gap-2"> <a href="/blog/zh-building-personal-website-with-astro/?lang=zh" class="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors px-2 py-1" title="Language"> 中文 </a> <button id="theme-toggle" class="p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all" aria-label="Toggle theme"> <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <circle cx="12" cy="12" r="5"></circle> <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path> </svg> <svg id="theme-icon-moon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path> </svg> </button> <!-- Mobile menu button --> <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <path id="menu-icon-open" d="M4 6h16M4 12h16M4 18h16"></path> <path id="menu-icon-close" class="hidden" d="M6 18L18 6M6 6l12 12"></path> </svg> </button> </div> </nav> <!-- Mobile nav dropdown --> <div id="mobile-menu" class="md:hidden hidden glass-strong border-t border-[var(--color-border)]"> <ul class="px-6 py-3 flex flex-col gap-1"> <li> <a href="/?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Home </a> </li><li> <a href="/blog?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Blog </a> </li><li> <a href="/projects?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Projects </a> </li><li> <a href="/about?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> About </a> </li><li> <a href="/guestbook?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Guestbook </a> </li> </ul> </div> </header> <!-- Mobile menu JS + Theme toggle JS --> <script type="module">const s=document.getElementById("mobile-menu-btn"),t=document.getElementById("mobile-menu"),m=document.getElementById("menu-icon-open"),l=document.getElementById("menu-icon-close");s?.addEventListener("click",()=>{const e=!t?.classList.contains("hidden");t?.classList.toggle("hidden",e),m?.classList.toggle("hidden",!e),l?.classList.toggle("hidden",e)});const i=document.getElementById("theme-toggle"),n=document.getElementById("theme-icon-sun"),o=document.getElementById("theme-icon-moon");function c(e){document.documentElement.setAttribute("data-theme",e),localStorage.setItem("theme",e),n?.classList.toggle("hidden",e==="dark"),o?.classList.toggle("hidden",e==="dark")}const d=document.documentElement.getAttribute("data-theme")||"dark";n?.classList.toggle("hidden",d==="dark");o?.classList.toggle("hidden",d==="dark");i?.addEventListener("click",()=>{const e=document.documentElement.getAttribute("data-theme");c(e==="dark"?"light":"dark")});window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",e=>{localStorage.getItem("theme")||c(e.matches?"dark":"light")});</script> <main class="min-h-screen">  <article class="max-w-3xl mx-auto px-6 pt-28 pb-16"> <a href="/blog?lang=en" class="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors mb-8">
+← ← Back to Blog </a> <header class="mb-10"> <h1 class="text-3xl md:text-4xl font-bold text-[var(--color-text-primary)] mb-4 leading-tight">2026 年用 Astro 搭建个人网站——从选型到部署的完整记录</h1> <div class="flex flex-wrap items-center gap-4 text-sm text-[var(--color-text-muted)]"> <div class="flex items-center gap-3"> <time datetime="2026-07-20" class="font-mono">Published on July 20, 2026</time> <span>·</span> <span>12 min read</span> </div> <span class="view-counter inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] font-mono"> <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path> </svg> 1 views
+</span> </div> <div class="flex flex-wrap gap-1.5 mt-4"> <span class="text-xs text-[var(--color-text-muted)]">Tags:</span> <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">astro</span><span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">web-dev</span><span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">tutorial</span><span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">tailwind</span> </div> </header> <div id="reading-progress" class="fixed top-16 left-0 h-0.5 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-purple)] z-40 transition-[width] duration-150" style="width: 0%"></div> <div class="prose"> <h2 id="为什么要重建">为什么要重建？</h2>
+<p>上一版个人网站是 Gatsby 搭的，用了三年，依赖腐烂、构建要 90 秒，每次更新都是一场小折磨。</p>
+<p>于是我把真正的需求写下来：</p>
+<ol>
+<li><strong>速度要快</strong> — Lighthouse 满分，不容妥协</li>
+<li><strong>内容优先</strong> — 博客和项目展示是核心，不是附属品</li>
+<li><strong>JavaScript 最小化</strong> — 只在实际需要交互的地方才加载 JS</li>
+<li><strong>现代开发体验</strong> — TypeScript、MDX、组件化、毫秒级热更新</li>
+<li><strong>从第一天就支持双语</strong> — 中英文，不事后补救</li>
+<li><strong>维护不痛苦</strong> — 如果更新自己的网站是种折磨，那就失败了</li>
+</ol>
+<h2 id="框架对比用实际代码说话">框架对比：用实际代码说话</h2>
+<p>我拿每个候选框架都搭了一个原型。结论如下：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>框架</th><th>Lighthouse</th><th>构建时间</th><th>JS 体积</th><th>开发体验</th><th>评价</th></tr></thead><tbody><tr><td><strong>Next.js 15</strong></td><td>85-92</td><td>18s</td><td>87KB+</td><td>优秀</td><td>大材小用</td></tr><tr><td><strong>Gatsby</strong></td><td>88-94</td><td>90s</td><td>60KB+</td><td>下滑</td><td>太慢太重</td></tr><tr><td><strong>Hugo</strong></td><td>100</td><td><code>&lt;1s</code></td><td>0KB</td><td>陈旧</td><td>模板语法像 2016 年</td></tr><tr><td><strong>Eleventy</strong></td><td>100</td><td>3s</td><td>0KB</td><td>不错</td><td>缺少组件模型</td></tr><tr><td><strong>Astro 5</strong></td><td><strong>100</strong></td><td><strong>4s</strong></td><td><strong>0KB</strong></td><td><strong>优秀</strong></td><td>恰到好处</td></tr></tbody></table>
+<p>Next.js 是出色的框架——但它是为<strong>应用</strong>设计的，不是为<strong>内容网站</strong>设计的。为了渲染一篇博客文章而加载 87KB 的 React 运行时，就像用火焰喷射器点蜡烛。</p>
+<p>Hugo 和 Eleventy 产出的静态文件确实漂亮，但它们的模板语法（Go template、Nunjucks、Liquid）让我每次组合 UI 时都怀念 JSX。</p>
+<p><strong>Astro 完美击中甜蜜点</strong>：类 JSX 的组件语法 + 默认零 JS 输出 + 在需要交互的地方自由嵌入 React/Vue/Svelte。</p>
+<h2 id="默认零-js-不是口号是设计哲学">“默认零 JS” 不是口号，是设计哲学</h2>
+<p>Astro 的核心洞察很简单：Web 上大多数内容不需要 JavaScript。</p>
+<p>一篇博客文章？静态内容。一个项目描述？静态内容。工作经历时间线？也是静态的。然而大多数框架为了渲染这些东西，硬要塞给你一个完整的 JS 运行时。</p>
+<p>Astro 在<strong>构建时</strong>把一切渲染为纯 HTML。结果：</p>
+<ul>
+<li>初始页面加载 <strong>0 KB JavaScript</strong></li>
+<li>开箱即用 <strong>100/100 Lighthouse 分数</strong> — 不需要任何优化</li>
+<li><strong>即时可交互</strong> — 没有任何需要水合的内容，没有需要解析的脚本</li>
+</ul>
+<p>我的 <code>/about</code> 页面？0 KB JS。博客列表页？0 KB。项目展示页？0 KB。只有真正包含交互元素的页面——3D Hero、倾斜卡片、流体光标——才会加载 JS，而且全是异步加载。</p>
+<h2 id="群岛架构交互只在需要时唤醒">群岛架构：交互只在需要时唤醒</h2>
+<p>这是 Astro 最亮眼的特性。每个交互组件像一座孤岛，漂浮在静态 HTML 的海洋里。每座岛独立水合，互不干扰。</p>
+<p>这是我的首页 Bento 网格项目卡片：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="astro"><code><span class="line"><span style="color:#6A737D">---</span></span>
+<span class="line"><span style="color:#6A737D">// 这部分在构建时运行——不发送任何 JS</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> TiltedCard </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> &quot;../components/react/TiltedCard&quot;</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { PROJECTS } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> &quot;../config.ts&quot;</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#6A737D">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">&lt;</span><span style="color:#85E89D">div</span><span style="color:#B392F0"> class</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;bento-grid&quot;</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  {</span><span style="color:#79B8FF">PROJECTS</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">filter</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">p</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> p.featured).</span><span style="color:#B392F0">map</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">project</span><span style="color:#F97583"> =&gt;</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#F97583">    &lt;!--</span><span style="color:#E1E4E8"> 只有这个组件需要 </span><span style="color:#79B8FF">JS</span><span style="color:#E1E4E8">；周围全是纯 </span><span style="color:#79B8FF">HTML</span><span style="color:#F97583"> --&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#79B8FF">TiltedCard</span><span style="color:#B392F0"> client</span><span style="color:#E1E4E8">:</span><span style="color:#B392F0">load</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;</span><span style="color:#79B8FF">ProjectContent</span><span style="color:#B392F0"> data</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{project} /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;/</span><span style="color:#79B8FF">TiltedCard</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  ))}</span></span>
+<span class="line"><span style="color:#E1E4E8">&lt;/</span><span style="color:#85E89D">div</span><span style="color:#E1E4E8">&gt;</span></span></code></pre>
+<p><code>client:load</code> 指令告诉 Astro：“立即水合这个组件”。其他指令如 <code>client:visible</code>（滚动到视口才加载）和 <code>client:idle</code>（浏览器空闲时加载）让你精细控制 JS 何时执行。</p>
+<p>页面其余部分——导航栏、页脚、区块标题、技能标签——全是纯 HTML。没有 JavaScript。没有水合。只有内容。</p>
+<h2 id="内容集合类型安全的博客系统">内容集合：类型安全的博客系统</h2>
+<p>以前我的博客就是一堆散装的 Markdown 文件，没有结构约束，没有校验，经常忘记必填的 frontmatter 字段。</p>
+<p>内容集合彻底改变了这一点。每篇博客文章在构建时都会通过 Zod schema 校验：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// src/content/config.ts</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { defineCollection, z } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> &quot;astro:content&quot;</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> blogCollection</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> defineCollection</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">  type: </span><span style="color:#9ECBFF">&quot;content&quot;</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  schema: z.</span><span style="color:#B392F0">object</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">    title: z.</span><span style="color:#B392F0">string</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">    description: z.</span><span style="color:#B392F0">string</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">    postSlug: z.</span><span style="color:#B392F0">string</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">    date: z.</span><span style="color:#B392F0">string</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">    tags: z.</span><span style="color:#B392F0">array</span><span style="color:#E1E4E8">(z.</span><span style="color:#B392F0">string</span><span style="color:#E1E4E8">()).</span><span style="color:#B392F0">default</span><span style="color:#E1E4E8">([]),</span></span>
+<span class="line"><span style="color:#E1E4E8">    readingTime: z.</span><span style="color:#B392F0">number</span><span style="color:#E1E4E8">().</span><span style="color:#B392F0">default</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8">    locale: z.</span><span style="color:#B392F0">enum</span><span style="color:#E1E4E8">([</span><span style="color:#9ECBFF">&quot;en&quot;</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">&quot;zh&quot;</span><span style="color:#E1E4E8">]),</span></span>
+<span class="line"><span style="color:#E1E4E8">    ogImage: z.</span><span style="color:#B392F0">string</span><span style="color:#E1E4E8">().</span><span style="color:#B392F0">optional</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">  }),</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> const</span><span style="color:#79B8FF"> collections</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> { blog: blogCollection };</span></span></code></pre>
+<p>如果我忘记写 <code>date</code>，构建直接失败，告诉我哪个文件的哪个字段有问题。如果我把 <code>locale</code> 写成 <code>&quot;fr&quot;</code> 而不是 <code>&quot;zh&quot;</code>，Zod 当场拦截。这种安全网络让维护博客变得专业而非提心吊胆。</p>
+<p>配合 MDX，你可以在 Markdown 中直接嵌入 React 组件——非常适合博客文章中的交互式演示。虽然这篇文章没有用这个功能，但未来写机器学习相关文章时，我可以直接在文中嵌入可交互的 demo。</p>
+<h2 id="tailwind-css-v4css-优先的主题配置">Tailwind CSS v4：CSS 优先的主题配置</h2>
+<p>这个项目用的是 Tailwind v4——一部分是因为确实好用，一部分是想亲身体验新版 CSS-first 的配置方式。</p>
+<p>Tailwind v4 用 CSS 变量替代了 <code>tailwind.config.js</code>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="css"><code><span class="line"><span style="color:#F97583">@import</span><span style="color:#9ECBFF"> &quot;tailwindcss&quot;</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">@theme</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-accent: </span><span style="color:#FDAEB7;font-style:italic">#06d6a0</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-accent-purple: </span><span style="color:#FDAEB7;font-style:italic">#7c3aed</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-surface-0: </span><span style="color:#FDAEB7;font-style:italic">#0a0a0a</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-surface-1: </span><span style="color:#FDAEB7;font-style:italic">#111111</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-border: rgba(255, 255, 255, 0</span><span style="color:#B392F0">.08</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  --font-sans: &quot;Inter&quot;, </span><span style="color:#85E89D">system-ui</span><span style="color:#E1E4E8">, </span><span style="color:#85E89D">sans-serif</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --font-mono: &quot;JetBrains Mono&quot;, monospace;</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>这意味着整个主题——颜色、字体、圆角、阴影——全部集中在一个 CSS 文件里。不再有 <code>tailwind.config.js</code> 的蔓延。</p>
+<p>设计师朋友告诉我这叫 “design token” 系统，本质上就是把设计决策语义化。<code>--color-surface-0</code> 代表最深的背景色，<code>--color-surface-1</code> 是卡片背景，以此类推。亮色模式下这些变量的值会翻转——我在 <code>global.css</code> 里用 <code>[data-theme=&quot;light&quot;]</code> 选择器统一切换。</p>
+<p>玻璃态导航栏只用了一个 CSS class：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="css"><code><span class="line"><span style="color:#B392F0">.glass</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#79B8FF">  background</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">rgba</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">255</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">255</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">255</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.04</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#79B8FF">  backdrop-filter</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">blur</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">12</span><span style="color:#F97583">px</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#79B8FF">  border</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1</span><span style="color:#F97583">px</span><span style="color:#79B8FF"> solid</span><span style="color:#79B8FF"> rgba</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">255</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">255</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">255</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.1</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h2 id="双语方案简单粗暴零运行时开销">双语方案：简单粗暴，零运行时开销</h2>
+<p>国际化是我最担心的功能。i18n 出了名的难搞。但我的方案出奇地简单：</p>
+<ol>
+<li><strong>翻译表</strong> — 单个 <code>src/lib/i18n.ts</code> 文件，包含所有 UI 字符串的中英文版本</li>
+<li><strong>URL 参数</strong> — <code>?lang=zh</code> 切换中文，<code>?lang=en</code>（或不带参数）默认英文</li>
+<li><strong>区分语言的博客 slug</strong> — <code>en-building-personal-website-with-astro</code> vs <code>zh-building-personal-website-with-astro</code>，每种语言独立 URL</li>
+<li><strong>语言切换器</strong> — 导航栏右侧一个链接，切换 <code>?lang=</code> 参数</li>
+</ol>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> t</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">key</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">locale</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> translations[key]?.[locale] </span><span style="color:#F97583">??</span><span style="color:#E1E4E8"> translations[key]?.en </span><span style="color:#F97583">??</span><span style="color:#E1E4E8"> key;</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> getLocaleFromUrl</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">url</span><span style="color:#F97583">:</span><span style="color:#B392F0"> URL</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> param</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> url.searchParams.</span><span style="color:#B392F0">get</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">&quot;lang&quot;</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (param </span><span style="color:#F97583">===</span><span style="color:#9ECBFF"> &quot;zh&quot;</span><span style="color:#F97583"> ||</span><span style="color:#E1E4E8"> param </span><span style="color:#F97583">===</span><span style="color:#9ECBFF"> &quot;en&quot;</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">return</span><span style="color:#E1E4E8"> param;</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#9ECBFF"> &quot;en&quot;</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>每个组件接收一个 <code>lang</code> prop，<code>t()</code> 函数处理剩下的事。不像 Astro 内置的 i18n 路由那么”魔法”（那个在 SSR 模式下效果最好），但对于纯静态站点来说，这个方案简单、可预测、零运行时开销。</p>
+<h2 id="流体光标意外的惊喜">流体光标：意外的惊喜</h2>
+<p>我在 npm 上偶然发现了 <code>@ar-dacity/ardacity-splash-cursor</code> 这个包——一个 WebGL 流体模拟，鼠标移动时像彩色墨水在水中扩散。一眼就爱上了。</p>
+<p>集成非常简单：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#6A737D">// src/components/react/SplashCursorWrapper.tsx</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> SplashCursor </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> &quot;../ArDacityUi/SplashCursor/SplashCursor&quot;</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> default</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> SplashCursorWrapper</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#79B8FF">SplashCursor</span></span>
+<span class="line"><span style="color:#B392F0">      DENSITY_DISSIPATION</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">3.5</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      VELOCITY_DISSIPATION</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      PRESSURE</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.1</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      CURL</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">3</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      SPLAT_RADIUS</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.2</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      SPLAT_FORCE</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">6000</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      COLOR_UPDATE_SPEED</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">10</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      SHADING</span></span>
+<span class="line"><span style="color:#B392F0">      BACK_COLOR</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{{ r: </span><span style="color:#79B8FF">0.157</span><span style="color:#E1E4E8">, g: </span><span style="color:#79B8FF">0.447</span><span style="color:#E1E4E8">, b: </span><span style="color:#79B8FF">0.243</span><span style="color:#E1E4E8"> }}</span></span>
+<span class="line"><span style="color:#B392F0">      TRANSPARENT</span></span>
+<span class="line"><span style="color:#E1E4E8">    /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  );</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>它在 React 岛屿中运行（<code>client:load</code>），不阻塞页面。深绿色 <code>#28723e</code> 呼应网站主色调，物理参数精心调试——<code>CURL=3</code> 产生漂亮的漩涡纹路，<code>SPLAT_FORCE=6000</code> 让鼠标反馈灵敏而不刺眼。这个光标效果成了整个网站收到最多好评的细节。</p>
+<h2 id="部署为什么选-cloudflare-pages">部署：为什么选 Cloudflare Pages</h2>
+<p>我选了 Cloudflare Pages 而不是 Vercel，两个原因：</p>
+<ol>
+<li><strong>国内访问更稳定</strong> — Vercel 在国内间歇性抽风大家懂的；Cloudflare 好很多</li>
+<li><strong>免费带宽无上限</strong> — Vercel 免费 100GB，Cloudflare 不设限</li>
+</ol>
+<p>部署就是一条命令的事：关联 GitHub 仓库，构建命令写 <code>npm run build</code>，输出目录写 <code>dist</code>。每次往 <code>main</code> 分支推送代码自动触发部署。构建大约 35 秒，大部分时间花在 Three.js 打包上。</p>
+<h2 id="数据说话">数据说话</h2>
+<p>优化完成后，各页面的性能数据：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>首页</th><th>博客文章</th><th>关于页</th></tr></thead><tbody><tr><td><strong>页面体积 (HTML)</strong></td><td>4.7 KB</td><td>8.2 KB</td><td>3.1 KB</td></tr><tr><td><strong>首屏 JS</strong></td><td>0 KB</td><td>0 KB</td><td>0 KB</td></tr><tr><td><strong>异步 JS</strong></td><td>253 KB</td><td>45 KB</td><td>0 KB</td></tr><tr><td><strong>Lighthouse 性能</strong></td><td>98</td><td>100</td><td>100</td></tr><tr><td><strong>首次内容绘制</strong></td><td>0.6s</td><td>0.4s</td><td>0.3s</td></tr><tr><td><strong>可交互时间</strong></td><td>0.8s</td><td>0.4s</td><td>0.3s</td></tr></tbody></table>
+<p>首页因为 3D 场景的原因稍重（253 KB gzip），但异步加载，不阻塞渲染。其他页面几乎不加载 JS。博客文章是纯 HTML + CSS——瞬间加载。</p>
+<h2 id="反思做得不够好的地方">反思：做得不够好的地方</h2>
+<p>没有项目是完美的。一些我会重新考虑的点：</p>
+<ul>
+<li><strong>i18n 方案</strong> — 我选了 URL 参数（<code>?lang=zh</code>）而非 Astro 内置的前缀路由（<code>/zh/blog/...</code>）。纯静态站下内置路由需要的配置比收益多。如果以后切到 SSR，我会重新评估。</li>
+<li><strong>3D 场景的体积</strong> — 253 KB gzip 还是太多了，即使是异步加载。用一个更简单的几何体、更少的粒子、更小的 Drei 包，大概能减半。但说实话，它在页面可交互之后才加载，至今没人抱怨。</li>
+<li><strong>Tailwind v4 的成熟度</strong> — CSS-first 配置很优雅，但生态（插件、社区片段、IDE 集成）还在从 v3 追赶。没出大问题，只是读 changelog 的时间比预期的多。</li>
+</ul>
+<h2 id="你该用-astro-吗">你该用 Astro 吗？</h2>
+<p>如果你在搭博客、作品集、营销网站或文档站——<strong>用 Astro</strong>。对于 2026 年的内容优先型网站，它是正确的抽象层级。</p>
+<p>如果你在搭 SaaS 仪表盘、实时协作工具或任何需要复杂客户端状态管理的应用——用 Next.js 或 Remix。Astro 岛屿适合独立的交互单元，但不是为应用级状态管理设计的。</p>
+<p>我的判断标准：如果 80%+ 的页面是静态内容，用 Astro。如果 80%+ 的页面是交互式应用，用 Next.js。</p>
+<p>这个网站 95% 是静态的，剩下 5% 的交互部分（3D 场景、倾斜卡片、流体光标）完美契合群岛模型。全部源代码开源，欢迎 fork、借鉴光标效果、或者作为你自己的 Astro 项目参考。</p> </div> <hr class="my-12 border-[var(--color-border)]"> <div id="guestbook-section" class="max-w-2xl mx-auto py-12"> <h2 class="text-2xl font-bold mb-2 text-[var(--color-text-primary)]">Guestbook</h2> <p class="text-[var(--color-text-secondary)] mb-8">Leave a message! Say hello, share your thoughts, or just drop by.</p> <script type="module">function s(){const t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light",e=document.querySelector(".giscus-frame");e&&e.contentWindow?.postMessage({giscus:{setConfig:{theme:t}}},"https://giscus.app")}const n=new MutationObserver(()=>s());n.observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});</script> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="Jacob1226-star/jacob-portfolio" data-repo-id="R_kgDOSf2ejg" data-category="General" data-category-id="DIC_kwDOSf2ejs4DCO0b" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="dark" data-lang="en" data-loading="lazy" crossorigin="anonymous" async>
+      </script>   </div> </article>  </main> <footer class="border-t border-[var(--color-border)] mt-20"> <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4"> <p class="text-sm text-[var(--color-text-muted)]">
+&copy; 2026 Jacob &mdash; Built with Astro &amp; love </p> <div class="flex items-center gap-4"> <a href="https://github.com/jacob" target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"> GitHub </a><a href="mailto:hello@mysite.dev" target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"> Email </a> <a href="/rss.xml" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"> RSS Feed </a> </div> </div> </footer> <!-- Fluid simulation cursor effect --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z2nTLyR" prefix="r1" component-url="/_astro/SplashCursorWrapper.BFUGI-x8.js" component-export="default" renderer-url="/_astro/client.CfzMODPC.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;SplashCursorWrapper&quot;,&quot;value&quot;:true}" await-children><div class="fixed top-0 left-0 z-50 pointer-events-none w-full h-full"><canvas id="fluid" class="w-screen h-screen block"></canvas></div><!--astro:end--></astro-island> </body></html> <script type="module" src="/_astro/_slug_.astro_astro_type_script_index_0_lang.BptlAxQL.js"></script>

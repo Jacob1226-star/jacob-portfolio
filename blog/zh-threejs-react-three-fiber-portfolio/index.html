@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>用 React Three Fiber 为作品集添加 3D 视觉——从几何体到性能优化的完整复盘</title><meta name="description" content="如何用 Torus Knot 几何体 + 粒子场 + 双光源系统搭建一个 60fps 的交互式 3D 背景，并用异步加载保证页面秒开。"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="sitemap" href="/sitemap-index.xml"><!-- Open Graph --><meta property="og:title" content="用 React Three Fiber 为作品集添加 3D 视觉——从几何体到性能优化的完整复盘"><meta property="og:description" content="如何用 Torus Knot 几何体 + 粒子场 + 双光源系统搭建一个 60fps 的交互式 3D 背景，并用异步加载保证页面秒开。"><meta property="og:type" content="website"><meta property="og:image" content="/og-image.png"><!-- Preload fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><!-- Theme script: runs before paint to prevent flash --><script>
+      (function() {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script><link rel="stylesheet" href="/_astro/about.BsdbwSyH.css"><style>[data-astro-transition-scope="astro-w335yabn-1"] { view-transition-name: astro-w335yabn-1; }@layer astro { ::view-transition-old(astro-w335yabn-1) { animation: none; opacity: 0; mix-blend-mode: normal; }::view-transition-new(astro-w335yabn-1) { animation: none; mix-blend-mode: normal; }::view-transition-group(astro-w335yabn-1) { animation: none } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-w335yabn-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-w335yabn-1"] { animation: none; mix-blend-mode: normal; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-w335yabn-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-w335yabn-1"] { animation: none; mix-blend-mode: normal; }</style></head> <body> <header class="fixed top-0 left-0 right-0 z-50 glass" data-astro-transition-persist="header" data-astro-transition-scope="astro-w335yabn-1"> <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between"> <!-- Logo --> <a href="/?lang=en" class="text-lg font-bold gradient-text hover:opacity-80 transition-opacity"> Jacob </a> <!-- Desktop nav --> <ul class="hidden md:flex items-center gap-1"> <li> <a href="/?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> Home </a> </li><li> <a href="/blog?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-accent)] bg-[var(--color-accent)]/10"> Blog </a> </li><li> <a href="/projects?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> Projects </a> </li><li> <a href="/about?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> About </a> </li><li> <a href="/guestbook?lang=en" class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]"> Guestbook </a> </li> </ul> <!-- Right side: language switcher + theme toggle --> <div class="flex items-center gap-2"> <a href="/blog/zh-threejs-react-three-fiber-portfolio/?lang=zh" class="text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors px-2 py-1" title="Language"> 中文 </a> <button id="theme-toggle" class="p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-all" aria-label="Toggle theme"> <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <circle cx="12" cy="12" r="5"></circle> <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path> </svg> <svg id="theme-icon-moon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path> </svg> </button> <!-- Mobile menu button --> <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]" aria-label="Menu"> <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <path id="menu-icon-open" d="M4 6h16M4 12h16M4 18h16"></path> <path id="menu-icon-close" class="hidden" d="M6 18L18 6M6 6l12 12"></path> </svg> </button> </div> </nav> <!-- Mobile nav dropdown --> <div id="mobile-menu" class="md:hidden hidden glass-strong border-t border-[var(--color-border)]"> <ul class="px-6 py-3 flex flex-col gap-1"> <li> <a href="/?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Home </a> </li><li> <a href="/blog?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Blog </a> </li><li> <a href="/projects?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Projects </a> </li><li> <a href="/about?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> About </a> </li><li> <a href="/guestbook?lang=en" class="block px-3 py-2 rounded-lg text-sm font-medium transition-colors text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"> Guestbook </a> </li> </ul> </div> </header> <!-- Mobile menu JS + Theme toggle JS --> <script type="module">const s=document.getElementById("mobile-menu-btn"),t=document.getElementById("mobile-menu"),m=document.getElementById("menu-icon-open"),l=document.getElementById("menu-icon-close");s?.addEventListener("click",()=>{const e=!t?.classList.contains("hidden");t?.classList.toggle("hidden",e),m?.classList.toggle("hidden",!e),l?.classList.toggle("hidden",e)});const i=document.getElementById("theme-toggle"),n=document.getElementById("theme-icon-sun"),o=document.getElementById("theme-icon-moon");function c(e){document.documentElement.setAttribute("data-theme",e),localStorage.setItem("theme",e),n?.classList.toggle("hidden",e==="dark"),o?.classList.toggle("hidden",e==="dark")}const d=document.documentElement.getAttribute("data-theme")||"dark";n?.classList.toggle("hidden",d==="dark");o?.classList.toggle("hidden",d==="dark");i?.addEventListener("click",()=>{const e=document.documentElement.getAttribute("data-theme");c(e==="dark"?"light":"dark")});window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",e=>{localStorage.getItem("theme")||c(e.matches?"dark":"light")});</script> <main class="min-h-screen">  <article class="max-w-3xl mx-auto px-6 pt-28 pb-16"> <a href="/blog?lang=en" class="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors mb-8">
+← ← Back to Blog </a> <header class="mb-10"> <h1 class="text-3xl md:text-4xl font-bold text-[var(--color-text-primary)] mb-4 leading-tight">用 React Three Fiber 为作品集添加 3D 视觉——从几何体到性能优化的完整复盘</h1> <div class="flex flex-wrap items-center gap-4 text-sm text-[var(--color-text-muted)]"> <div class="flex items-center gap-3"> <time datetime="2026-07-25" class="font-mono">Published on July 25, 2026</time> <span>·</span> <span>14 min read</span> </div> <span class="view-counter inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] font-mono"> <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"> <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path> </svg> 1 views
+</span> </div> <div class="flex flex-wrap gap-1.5 mt-4"> <span class="text-xs text-[var(--color-text-muted)]">Tags:</span> <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">threejs</span><span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">react</span><span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">3d</span><span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">performance</span><span class="text-xs px-2 py-0.5 rounded-md bg-[var(--color-surface-2)] text-[var(--color-text-muted)] font-mono">webgl</span> </div> </header> <div id="reading-progress" class="fixed top-16 left-0 h-0.5 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-purple)] z-40 transition-[width] duration-150" style="width: 0%"></div> <div class="prose"> <h2 id="web-上-3d-的原罪">Web 上 3D 的”原罪”</h2>
+<p>Web 上的 3D 图形名声不太好——而且是应得的。在你的落地页上丢一个沉重的 Three.js 场景，Lighthouse 分数会从 95 掉到 35，移动端访客直接跳出，Core Web Vitals 全线飘红。</p>
+<p>但这不是 3D 本身的问题，是<strong>加载方式</strong>的问题。</p>
+<p>我的个人网站首页有一个旋转的几何体悬浮在 Hero 文字背后——一个环形结（Torus Knot），霓虹绿色的实体网格、紫色的线框叠加层，周围漂浮着 200 个发光粒子。它异步加载、60fps 流畅运行、不阻塞页面渲染。</p>
+<p>下面是我怎么做到的。</p>
+<h2 id="技术栈">技术栈</h2>
+<ul>
+<li><strong>Three.js</strong> — 久经考验的 3D 引擎，85K+ GitHub stars，12 年历史，能跑 WebGL 的地方就能跑它</li>
+<li><strong>React Three Fiber</strong> — Three.js 的声明式 React 渲染器。不用手动构建场景图，直接写 JSX</li>
+<li><strong>@react-three/drei</strong> — 实用工具集：Float 让物体微微浮动，MeshDistortMaterial 产生有机形变，ContactShadows 提供地面阴影</li>
+<li><strong>Astro Islands</strong> — 3D 场景作为 React 岛屿运行在 Astro 静态页面中。HTML 即时渲染，3D 异步加载</li>
+</ul>
+<h2 id="架构群岛方案">架构：群岛方案</h2>
+<p>核心思路是<strong>隔离</strong>。3D 场景作为一个 React 组件运行在 Astro 岛屿里，页面其余部分——Hero 文字、导航、页脚——全是即时渲染的纯 HTML：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="astro"><code><span class="line"><span style="color:#6A737D">---</span></span>
+<span class="line"><span style="color:#6A737D">// HeroSection.astro — 构建为静态 HTML，零 JS</span></span>
+<span class="line"><span style="color:#6A737D">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">&lt;</span><span style="color:#85E89D">section</span><span style="color:#B392F0"> id</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;hero&quot;</span><span style="color:#B392F0"> class</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;relative min-h-screen&quot;</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#6A737D">  &lt;!-- 这个 div 被 3D 渲染器接管 --&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#85E89D">div</span><span style="color:#B392F0"> id</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;hero-3d&quot;</span><span style="color:#B392F0"> class</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;absolute inset-0 opacity-70&quot;</span><span style="color:#E1E4E8">&gt;&lt;/</span><span style="color:#85E89D">div</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  &lt;!-- 这部分从 HTML 即时渲染 --&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#85E89D">div</span><span style="color:#B392F0"> class</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;relative z-10 text-center pt-20&quot;</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#85E89D">p</span><span style="color:#B392F0"> class</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;font-mono text-[var(--color-accent)]&quot;</span><span style="color:#E1E4E8">&gt;你好，我是&lt;/</span><span style="color:#85E89D">p</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#85E89D">h1</span><span style="color:#B392F0"> class</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;gradient-text&quot;</span><span style="color:#E1E4E8">&gt;Jacob&lt;/</span><span style="color:#85E89D">h1</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;/</span><span style="color:#85E89D">div</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  &lt;!-- 渐变遮罩增加深度感 --&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#85E89D">div</span><span style="color:#B392F0"> class</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">&quot;absolute inset-0 bg-gradient-to-b</span></span>
+<span class="line"><span style="color:#9ECBFF">    from-transparent to-[var(--color-surface-0)] pointer-events-none&quot;</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;/</span><span style="color:#85E89D">div</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">&lt;/</span><span style="color:#85E89D">section</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">&lt;</span><span style="color:#85E89D">script</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#6A737D">  // 动态导入——3D 包异步加载</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> container</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> document.</span><span style="color:#B392F0">getElementById</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">&quot;hero-3d&quot;</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (container) {</span></span>
+<span class="line"><span style="color:#F97583">    import</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">&quot;../react/Scene3D&quot;</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">then</span><span style="color:#E1E4E8">(({ </span><span style="color:#FFAB70">default</span><span style="color:#E1E4E8">: </span><span style="color:#FFAB70">Scene3D</span><span style="color:#E1E4E8"> }) </span><span style="color:#F97583">=&gt;</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">      import</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">&quot;react-dom/client&quot;</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">then</span><span style="color:#E1E4E8">(({ </span><span style="color:#FFAB70">createRoot</span><span style="color:#E1E4E8"> }) </span><span style="color:#F97583">=&gt;</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">        const</span><span style="color:#79B8FF"> root</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> createRoot</span><span style="color:#E1E4E8">(container);</span></span>
+<span class="line"><span style="color:#E1E4E8">        root.</span><span style="color:#B392F0">render</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">Scene3D</span><span style="color:#E1E4E8">());</span></span>
+<span class="line"><span style="color:#E1E4E8">      });</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">&lt;/</span><span style="color:#85E89D">script</span><span style="color:#E1E4E8">&gt;</span></span></code></pre>
+<p>两件事同时发生：</p>
+<ol>
+<li>浏览器解析静态 HTML，立即渲染 Hero 文字</li>
+<li><code>import()</code> 异步获取 3D 包（Three.js + R3F + Drei 约 253 KB gzip）</li>
+</ol>
+<p>用户半秒内就能看到内容。3D 场景稍后出现。没人注意到延迟，因为页面已经可用了。</p>
+<h2 id="3d-场景一个环形结">3D 场景：一个环形结</h2>
+<p>我想要一个既技术感又有生命力的形态——像一件数学雕塑。Torus Knot 完美满足：它是一组旋转对称的参数曲面，由两个互质的整数（p=2, q=3）定义，形成无限循环、自交叉的管状结构。</p>
+<p>核心几何体组件：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> GeometricShape</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> meshRef</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> useRef</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">THREE</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">Mesh</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#79B8FF">null</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> wireframeRef</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> useRef</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">THREE</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">Mesh</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#79B8FF">null</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // useMemo——几何体不会变，不要重复创建</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> geometry</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> useMemo</span><span style="color:#E1E4E8">(() </span><span style="color:#F97583">=&gt;</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#F97583"> new</span><span style="color:#79B8FF"> THREE</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">TorusKnotGeometry</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.35</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">128</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">32</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">3</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  }, []);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  useFrame</span><span style="color:#E1E4E8">((</span><span style="color:#FFAB70">state</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=&gt;</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> t</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> state.clock.</span><span style="color:#B392F0">getElapsedTime</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // 实体网格——缓慢、有机的旋转</span></span>
+<span class="line"><span style="color:#E1E4E8">    meshRef.current.rotation.x </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Math.</span><span style="color:#B392F0">sin</span><span style="color:#E1E4E8">(t </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.3</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.3</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    meshRef.current.rotation.y </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> t </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.2</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    meshRef.current.rotation.z </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Math.</span><span style="color:#B392F0">cos</span><span style="color:#E1E4E8">(t </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.2</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.2</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // 线框——反向旋转，制造视差深度</span></span>
+<span class="line"><span style="color:#E1E4E8">    wireframeRef.current.rotation.x </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Math.</span><span style="color:#B392F0">sin</span><span style="color:#E1E4E8">(t </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.3</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> Math.</span><span style="color:#79B8FF">PI</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.3</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    wireframeRef.current.rotation.y </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> t </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.2</span><span style="color:#F97583"> +</span><span style="color:#79B8FF"> 1</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    wireframeRef.current.rotation.z </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Math.</span><span style="color:#B392F0">cos</span><span style="color:#E1E4E8">(t </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.2</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> Math.</span><span style="color:#79B8FF">PI</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.2</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">      {</span><span style="color:#6A737D">/* 实体网格 + 有机形变 */</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;</span><span style="color:#85E89D">mesh</span><span style="color:#B392F0"> ref</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{meshRef} </span><span style="color:#B392F0">geometry</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{geometry}&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">        &lt;</span><span style="color:#79B8FF">MeshDistortMaterial</span></span>
+<span class="line"><span style="color:#B392F0">          color</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#06d6a0&quot;</span></span>
+<span class="line"><span style="color:#B392F0">          emissive</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#06d6a0&quot;</span></span>
+<span class="line"><span style="color:#B392F0">          emissiveIntensity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.15</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">          roughness</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.2</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">          metalness</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.1</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">          distort</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.15</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">          speed</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">        /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;/</span><span style="color:#85E89D">mesh</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">      {</span><span style="color:#6A737D">/* 紫色线框叠加层，12% 透明度 */</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;</span><span style="color:#85E89D">mesh</span><span style="color:#B392F0"> ref</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{wireframeRef} </span><span style="color:#B392F0">geometry</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{geometry}&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">        &lt;</span><span style="color:#79B8FF">meshBasicMaterial</span></span>
+<span class="line"><span style="color:#B392F0">          color</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#7c3aed&quot;</span></span>
+<span class="line"><span style="color:#B392F0">          wireframe</span></span>
+<span class="line"><span style="color:#B392F0">          transparent</span></span>
+<span class="line"><span style="color:#B392F0">          opacity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.12</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">        /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;/</span><span style="color:#85E89D">mesh</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;/&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  );</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>几个关键决策：</p>
+<ul>
+<li><strong>128 段径向分割、32 段管状分割</strong> — 1440p 屏幕上足够光滑，但不至于压垮 GPU。在集成显卡上也能稳定 60fps</li>
+<li><strong><code>useMemo</code> 包裹几何体</strong> — TorusKnotGeometry 构造函数不便宜。<code>useMemo</code> 保证只创建一次，跨渲染复用</li>
+<li><strong>MeshDistortMaterial</strong> — Drei 提供的辅助材质，在网格表面施加 simplex 噪声位移。<code>distort={0.15}</code> 产生微妙的有机脉动感，像在呼吸。<code>speed={2}</code> 控制形变速度</li>
+<li><strong>双层渲染</strong> — 绿色实体 + 紫色线框在不同速度下反向旋转，产生类似视差的深度效果。即使没有复杂背景，你也能感受到三维体积感</li>
+</ul>
+<h2 id="粒子场">粒子场</h2>
+<p>Torus Knot 背后漂浮着 200 个发光粒子。它们作为单个 <code>Points</code> 对象渲染，使用加法混合——重叠的粒子会叠加变亮而非遮挡：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> Particles</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> count</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 200</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> positions</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> useMemo</span><span style="color:#E1E4E8">(() </span><span style="color:#F97583">=&gt;</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> pos</span><span style="color:#F97583"> =</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Float32Array</span><span style="color:#E1E4E8">(count </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 3</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">let</span><span style="color:#E1E4E8"> i </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">; i </span><span style="color:#F97583">&lt;</span><span style="color:#E1E4E8"> count; i</span><span style="color:#F97583">++</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#6A737D">      // 在 8×8×8 的立方体中随机分布</span></span>
+<span class="line"><span style="color:#E1E4E8">      pos[i </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 3</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> (Math.</span><span style="color:#B392F0">random</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">-</span><span style="color:#79B8FF"> 0.5</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 8</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">      pos[i </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 3</span><span style="color:#F97583"> +</span><span style="color:#79B8FF"> 1</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> (Math.</span><span style="color:#B392F0">random</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">-</span><span style="color:#79B8FF"> 0.5</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 8</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">      pos[i </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 3</span><span style="color:#F97583"> +</span><span style="color:#79B8FF"> 2</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> (Math.</span><span style="color:#B392F0">random</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">-</span><span style="color:#79B8FF"> 0.5</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 8</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> pos;</span></span>
+<span class="line"><span style="color:#E1E4E8">  }, []);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> ref</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> useRef</span><span style="color:#E1E4E8">&lt;</span><span style="color:#B392F0">THREE</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">Points</span><span style="color:#E1E4E8">&gt;(</span><span style="color:#79B8FF">null</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  useFrame</span><span style="color:#E1E4E8">((</span><span style="color:#FFAB70">state</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=&gt;</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6A737D">    // 整片粒子云缓慢旋转</span></span>
+<span class="line"><span style="color:#E1E4E8">    ref.current.rotation.y </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> state.clock.</span><span style="color:#B392F0">getElapsedTime</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.05</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    ref.current.rotation.x </span><span style="color:#F97583">=</span></span>
+<span class="line"><span style="color:#E1E4E8">      Math.</span><span style="color:#B392F0">sin</span><span style="color:#E1E4E8">(state.clock.</span><span style="color:#B392F0">getElapsedTime</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.1</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.1</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#85E89D">points</span><span style="color:#B392F0"> ref</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{ref}&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;</span><span style="color:#79B8FF">bufferGeometry</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">        &lt;</span><span style="color:#79B8FF">bufferAttribute</span></span>
+<span class="line"><span style="color:#B392F0">          attach</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;attributes-position&quot;</span></span>
+<span class="line"><span style="color:#B392F0">          count</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{count}</span></span>
+<span class="line"><span style="color:#B392F0">          array</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{positions}</span></span>
+<span class="line"><span style="color:#B392F0">          itemSize</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">3</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">        /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;/</span><span style="color:#79B8FF">bufferGeometry</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">      &lt;</span><span style="color:#79B8FF">pointsMaterial</span></span>
+<span class="line"><span style="color:#B392F0">        size</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.03</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">        color</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#06d6a0&quot;</span></span>
+<span class="line"><span style="color:#B392F0">        transparent</span></span>
+<span class="line"><span style="color:#B392F0">        opacity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.6</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">        blending</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">THREE</span><span style="color:#E1E4E8">.AdditiveBlending}</span></span>
+<span class="line"><span style="color:#B392F0">        depthWrite</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">      /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;/</span><span style="color:#85E89D">points</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  );</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>性能要点：200 个独立的 <code>Mesh</code> 对象 = 约 200 次绘制调用/帧。用一个 <code>Points</code> + <code>bufferGeometry</code> = <strong>一次绘制调用</strong>。这就是低端设备上 60fps 和 15fps 的差距。加法混合（<code>THREE.AdditiveBlending</code>）让重叠粒子产生发光叠加效果，<code>depthWrite={false}</code> 避免粒子与透明背景的深度排序问题。</p>
+<h2 id="灯光设计">灯光设计</h2>
+<p>好的灯光是把”CGI 演示”变成”精致网站元素”的关键。这个场景使用三灯布光 + 环境贴图：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#E1E4E8">&lt;</span><span style="color:#79B8FF">Canvas</span></span>
+<span class="line"><span style="color:#B392F0">  camera</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{{ position: [</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">4.5</span><span style="color:#E1E4E8">], fov: </span><span style="color:#79B8FF">45</span><span style="color:#E1E4E8"> }}</span></span>
+<span class="line"><span style="color:#B392F0">  dpr</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{[</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">1.5</span><span style="color:#E1E4E8">]}</span></span>
+<span class="line"><span style="color:#B392F0">  gl</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{{ antialias: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">, alpha: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8"> }}</span></span>
+<span class="line"><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  {</span><span style="color:#6A737D">/* 环境光——柔化阴影 */</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">ambientLight</span><span style="color:#B392F0"> intensity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.3</span><span style="color:#E1E4E8">} /&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  {</span><span style="color:#6A737D">/* 主光源——绿色强调光，从右上角打来 */</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">spotLight</span></span>
+<span class="line"><span style="color:#B392F0">    position</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{[</span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">]}</span></span>
+<span class="line"><span style="color:#B392F0">    angle</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.3</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">    penumbra</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">    intensity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">1.5</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">    color</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#06d6a0&quot;</span></span>
+<span class="line"><span style="color:#E1E4E8">  /&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  {</span><span style="color:#6A737D">/* 轮廓光——紫色补光，从左下角打来 */</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">spotLight</span></span>
+<span class="line"><span style="color:#B392F0">    position</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{[</span><span style="color:#F97583">-</span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">-</span><span style="color:#79B8FF">3</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">-</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">]}</span></span>
+<span class="line"><span style="color:#B392F0">    angle</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.4</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">    penumbra</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">    intensity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">    color</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#7c3aed&quot;</span></span>
+<span class="line"><span style="color:#E1E4E8">  /&gt;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  {</span><span style="color:#6A737D">/* 场景内容 */</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">Float</span><span style="color:#B392F0"> speed</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">1.5</span><span style="color:#E1E4E8">} </span><span style="color:#B392F0">rotationIntensity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.2</span><span style="color:#E1E4E8">} </span><span style="color:#B392F0">floatIntensity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.3</span><span style="color:#E1E4E8">}&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#79B8FF">GeometricShape</span><span style="color:#E1E4E8"> /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;/</span><span style="color:#79B8FF">Float</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">Particles</span><span style="color:#E1E4E8"> /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">ContactShadows</span><span style="color:#B392F0"> position</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">-</span><span style="color:#79B8FF">1.5</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">]} </span><span style="color:#B392F0">opacity</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">0.3</span><span style="color:#E1E4E8">} </span><span style="color:#B392F0">scale</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">} </span><span style="color:#B392F0">blur</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">} </span><span style="color:#B392F0">far</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">4</span><span style="color:#E1E4E8">} /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">Environment</span><span style="color:#B392F0"> preset</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;city&quot;</span><span style="color:#E1E4E8"> /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">&lt;/</span><span style="color:#79B8FF">Canvas</span><span style="color:#E1E4E8">&gt;</span></span></code></pre>
+<p>绿色聚光灯呼应网站主色调。紫色轮廓光形成互补色对比——这是我在摄影课上学到的，暖色调主体配冷色调轮廓光，或者反过来，都能让物体从背景中”跳”出来。<code>Environment preset=&quot;city&quot;</code> 提供微妙的环境反射，几乎零成本地增加了写实感。<code>ContactShadows</code> 在物体下方投射柔和的接触阴影，让悬空的几何体有了”着地感”。</p>
+<h2 id="真正有效的性能优化">真正有效的性能优化</h2>
+<h3 id="1-限制设备像素比">1. 限制设备像素比</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#E1E4E8">&lt;</span><span style="color:#79B8FF">Canvas</span><span style="color:#B392F0"> dpr</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{[</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">1.5</span><span style="color:#E1E4E8">]}&gt;</span></span></code></pre>
+<p>这是性价比最高的性能设置。Retina 3x 屏幕上 Three.js 要为每个 CSS 像素渲染 9 个物理像素。限制到 1.5x 意味着：</p>
+<ul>
+<li>1x 屏幕用 1x（够清晰）</li>
+<li>2x 屏幕用 1.5x（看起来仍然很好）</li>
+<li>3x 屏幕用 1.5x（避免 GPU 崩溃）</li>
+</ul>
+<p>手机上 1.5x 和 3x 的视觉差异肉眼不可见。但性能差异是<strong>4 倍</strong>的像素着色量。</p>
+<h3 id="2-实例化不要复制">2. 实例化，不要复制</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#6A737D">// ❌ 200 次绘制调用——每个 mesh 是独立的 GPU 指令</span></span>
+<span class="line"><span style="color:#E1E4E8">{</span><span style="color:#B392F0">Array</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">200</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">fill</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">null</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">map</span><span style="color:#E1E4E8">((</span><span style="color:#FFAB70">_</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">i</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=&gt;</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#85E89D">mesh</span><span style="color:#B392F0"> key</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{i} </span><span style="color:#B392F0">position</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{[</span><span style="color:#B392F0">rand</span><span style="color:#E1E4E8">(), </span><span style="color:#B392F0">rand</span><span style="color:#E1E4E8">(), </span><span style="color:#B392F0">rand</span><span style="color:#E1E4E8">()]}&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#79B8FF">sphereGeometry</span><span style="color:#B392F0"> args</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{[</span><span style="color:#79B8FF">0.02</span><span style="color:#E1E4E8">]} /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#79B8FF">meshBasicMaterial</span><span style="color:#B392F0"> color</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#06d6a0&quot;</span><span style="color:#E1E4E8"> /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;/</span><span style="color:#85E89D">mesh</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">))}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// ✅ 1 次绘制调用——所有位置在一个 buffer 里</span></span>
+<span class="line"><span style="color:#E1E4E8">&lt;</span><span style="color:#85E89D">points</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">bufferGeometry</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">    &lt;</span><span style="color:#79B8FF">bufferAttribute</span></span>
+<span class="line"><span style="color:#B392F0">      attach</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;attributes-position&quot;</span></span>
+<span class="line"><span style="color:#B392F0">      count</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">200</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#B392F0">      array</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{positionsArray}</span></span>
+<span class="line"><span style="color:#B392F0">      itemSize</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#79B8FF">3</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">    /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;/</span><span style="color:#79B8FF">bufferGeometry</span><span style="color:#E1E4E8">&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">  &lt;</span><span style="color:#79B8FF">pointsMaterial</span><span style="color:#B392F0"> color</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">&quot;#06d6a0&quot;</span><span style="color:#E1E4E8"> /&gt;</span></span>
+<span class="line"><span style="color:#E1E4E8">&lt;/</span><span style="color:#85E89D">points</span><span style="color:#E1E4E8">&gt;</span></span></code></pre>
+<p>这是我踩过的坑。最初我用 200 个独立的 <code>&lt;mesh&gt;</code> 对象来渲染粒子，结果在移动端掉到 15fps。改成 <code>Points</code> + <code>bufferGeometry</code> 后，移动端稳定 45fps+。</p>
+<h3 id="3-透明-canvas">3. 透明 Canvas</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#E1E4E8">&lt;</span><span style="color:#79B8FF">Canvas</span><span style="color:#B392F0"> gl</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{{ alpha: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8"> }} </span><span style="color:#B392F0">style</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{{ background: </span><span style="color:#9ECBFF">&quot;transparent&quot;</span><span style="color:#E1E4E8"> }}&gt;</span></span></code></pre>
+<p>Canvas 背景设为透明，让 CSS 渐变遮罩可以穿透显示。这样我可以把 3D 场景夹在 Hero 文字和背景渐变之间，随意调整图层次序而不出现合成伪影。</p>
+<h3 id="4-尊重减少动效偏好">4. 尊重”减少动效”偏好</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word" tabindex="0" data-language="css"><code><span class="line"><span style="color:#F97583">@media</span><span style="color:#E1E4E8"> (prefers-reduced-motion: reduce) {</span></span>
+<span class="line"><span style="color:#85E89D">  canvas</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#79B8FF">    opacity</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">0.3</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>在系统设置中开启”减少动态效果”的用户会看到一个静态、暗化的 3D 场景。它仍然是有意为之的设计，只是不再移动。</p>
+<h2 id="我试过但放弃的方案">我试过但放弃的方案</h2>
+<p>定型之前我走了一些弯路：</p>
+<ul>
+<li><strong>3D 机器人/Avatar</strong> — 恐怖谷效应太强。一个无面目的几何体比一个人形 3D 模型更优雅，也更不容易引发用户反感。不是每个人都有预算做高精度 3D 角色建模</li>
+<li><strong>鼠标拖拽旋转</strong> — 让用户旋转 3D 物体听起来很酷，但和 SplashCursor 流体模拟冲突了。两个鼠标驱动的效果同时运行是灾难。而且大多数用户不会去拖你的 3D 场景——他们只是扫一眼就往下滑了</li>
+<li><strong>后处理 Bloom 辉光</strong> — <code>@react-three/postprocessing</code> 的 Bloom 效果确实好看，但增加了 50KB 体积，移动端帧率直接腰斩。放弃它是正确的</li>
+<li><strong>多个浮动几何体</strong> — 我试过三个小几何体互相环绕。看起来太乱。一个精心布光的焦点 + 粒子场更干净。如果你去看那些得奖的作品集，大部分只有一个核心 3D 元素，不是三个</li>
+</ul>
+<h2 id="最终数据">最终数据</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>数值</th></tr></thead><tbody><tr><td><strong>Hero 文字渲染</strong></td><td>&lt; 0.3s</td></tr><tr><td><strong>3D 场景加载</strong></td><td>页面加载后约 1.5s</td></tr><tr><td><strong>3D 包体积</strong></td><td>253 KB gzip（异步）</td></tr><tr><td><strong>每帧绘制调用</strong></td><td>3（几何体 + 线框 + 粒子）</td></tr><tr><td><strong>三角面数</strong></td><td>~32,000（Torus Knot）+ 200（粒子）</td></tr><tr><td><strong>M1 MacBook 帧率</strong></td><td>60 fps</td></tr><tr><td><strong>iPhone 14 帧率</strong></td><td>45-55 fps</td></tr><tr><td><strong>Lighthouse（含 3D）</strong></td><td>桌面 98 / 移动 92</td></tr></tbody></table>
+<p>关键认知：3D 场景不是页面本身，是<strong>增强</strong>。没有它页面完全正常——Hero 文字、CTA 按钮、导航全从 HTML 即时渲染。3D 是个锦上添花的彩蛋，准备好了才出现。</p>
+<h2 id="一句话总结">一句话总结</h2>
+<p>Web 上的 3D 不是原罪——<strong>你怎么加载它</strong>才是问题。</p>
+<ul>
+<li>异步加载（<code>import()</code> 动态导入）</li>
+<li>控制几何体复杂度（别搞 50 万三角面）</li>
+<li>实例化而非复制（一次 draw call，不是 200 次）</li>
+<li>限制像素比（手机上没人需要 3x）</li>
+<li>优雅降级（3D 挂了页面照样工作）</li>
+</ul>
+<p>你的作品集不需要变成 3A 游戏。一个精心制作的 3D 元素 + 负责任的加载策略，比十个粗糙的场景加起来更有冲击力。</p>
+<p>完整源码在我的 GitHub 仓库 <code>src/components/react/Scene3D.tsx</code>。欢迎 fork、替换几何体、调整配色、做成你自己的版本。</p> </div> <hr class="my-12 border-[var(--color-border)]"> <div id="guestbook-section" class="max-w-2xl mx-auto py-12"> <h2 class="text-2xl font-bold mb-2 text-[var(--color-text-primary)]">Guestbook</h2> <p class="text-[var(--color-text-secondary)] mb-8">Leave a message! Say hello, share your thoughts, or just drop by.</p> <script type="module">function s(){const t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light",e=document.querySelector(".giscus-frame");e&&e.contentWindow?.postMessage({giscus:{setConfig:{theme:t}}},"https://giscus.app")}const n=new MutationObserver(()=>s());n.observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});</script> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="Jacob1226-star/jacob-portfolio" data-repo-id="R_kgDOSf2ejg" data-category="General" data-category-id="DIC_kwDOSf2ejs4DCO0b" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="dark" data-lang="en" data-loading="lazy" crossorigin="anonymous" async>
+      </script>   </div> </article>  </main> <footer class="border-t border-[var(--color-border)] mt-20"> <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4"> <p class="text-sm text-[var(--color-text-muted)]">
+&copy; 2026 Jacob &mdash; Built with Astro &amp; love </p> <div class="flex items-center gap-4"> <a href="https://github.com/jacob" target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"> GitHub </a><a href="mailto:hello@mysite.dev" target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"> Email </a> <a href="/rss.xml" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"> RSS Feed </a> </div> </div> </footer> <!-- Fluid simulation cursor effect --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z2nTLyR" prefix="r1" component-url="/_astro/SplashCursorWrapper.BFUGI-x8.js" component-export="default" renderer-url="/_astro/client.CfzMODPC.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;SplashCursorWrapper&quot;,&quot;value&quot;:true}" await-children><div class="fixed top-0 left-0 z-50 pointer-events-none w-full h-full"><canvas id="fluid" class="w-screen h-screen block"></canvas></div><!--astro:end--></astro-island> </body></html> <script type="module" src="/_astro/_slug_.astro_astro_type_script_index_0_lang.BptlAxQL.js"></script>

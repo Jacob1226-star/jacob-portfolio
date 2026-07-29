@@ -1,0 +1,1 @@
+import{g as t,S as e}from"./ScrollTrigger.C8IefbVz.js";t.registerPlugin(e);const r=document.getElementById("reading-progress");r&&t.to(r,{width:"100%",ease:"none",scrollTrigger:{trigger:"article",start:"top top",end:"bottom bottom",scrub:.3}});
